@@ -1,8 +1,10 @@
-const cacheName='royalton-map-4e0d524'
-const files=['./','./index.html','./app.webmanifest','./icon-192.png','./icon-512.png','./sign.jpg']
+const cacheName='royalton-map-998217dd'
+const files=['./','./app.webmanifest','./icon-192.png','./icon-512.png','./sign.jpg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
- await cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))
+ // Reuse fresh browser responses on first install. Revalidate on updates.
+ const policy=self.registration.active?'no-cache':'default'
+ await cache.addAll(files.map(path=>new Request(path,{cache:policy})))
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -14,7 +16,9 @@ self.addEventListener('fetch',e=>{
  if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return
  e.respondWith((async()=>{
    const cache=await caches.open(cacheName)
-   const cached=await cache.match(req,{ignoreSearch:true})
+   const index=new URL('./index.html',self.location.href)
+   const key=new URL(req.url).pathname===index.pathname?'./':req
+   const cached=await cache.match(key,{ignoreSearch:true})
    if(cached)return cached
    try{
      const result=await fetch(req)

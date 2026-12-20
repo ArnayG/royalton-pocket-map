@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Royalton Punta Cana · Resort map</title>
@@ -169,7 +170,7 @@ dialog a{color:var(--teal);font-weight:600;display:inline-block;padding-block:5p
 <button id="saved" aria-label="Saved places"><span data-icon="save"></span><span>Saved</span></button></header>
 <main id="app">
 <div id="map" tabindex="0" role="region" aria-label="Resort map. Use arrow keys to pan and plus or minus to zoom.">
-<canvas id="plan"></canvas><img hidden id="photo" draggable="false" alt="Original sign and directory" src="./sign.jpg">
+<canvas id="plan"></canvas><img hidden id="photo" draggable="false" alt="Original sign and directory" data-src="./sign.jpg">
 <div id="markers"></div></div>
 <div class="toolbar">
 <div class="searchbox"><span data-icon="search"></span><input id="search" type="search" enterkeyhint="search" placeholder="Search places or numbers" aria-label="Search places or numbers" autocomplete="off"><button id="clear" aria-label="Clear search" hidden data-icon="close"></button></div>
@@ -642,6 +643,7 @@ function selectPlace(id){
 }
 function togglePhoto(){
  original=!original
+ if(original&&!photo.hasAttribute('src'))photo.src=photo.dataset.src
  app.classList.toggle('photo',original)
  closeDetail();closeList()
  plan.hidden=original;photo.hidden=!original
@@ -762,12 +764,12 @@ new ResizeObserver(resize).observe(map)
 function statusText(title,text,failed=false){
  $('#state').textContent=title;$('#status').classList.toggle('fail',failed)
  $('#notes').innerHTML='<p>'+text+'</p>'
- if(!photo.src.startsWith('data:')){
+ if(!photo.dataset.src.startsWith('data:')){
    $('#notes').insertAdjacentHTML('beforeend','<p><a href="./phone-map.jpg" target="_blank" rel="noopener">Open the map and directory as a photo</a><br>Press and hold the image to save a copy to your phone.</p>')
  }
 }
 async function offline(){
- if(photo.src.startsWith('data:')){
+ if(photo.dataset.src.startsWith('data:')){
    statusText('Offline ready','This file includes the map, directory and sign photo. Keep it on your device to open without a connection.');return
  }
  try{

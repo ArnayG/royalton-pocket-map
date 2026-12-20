@@ -1,4 +1,4 @@
-const cacheName='royalton-map-998217dd'
+const cacheName='royalton-map-19bd444c'
 const files=['./','./app.webmanifest','./icon-192.png','./icon-512.png','./sign.jpg']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
@@ -17,7 +17,8 @@ self.addEventListener('fetch',e=>{
  e.respondWith((async()=>{
    const cache=await caches.open(cacheName)
    const index=new URL('./index.html',self.location.href)
-   const key=new URL(req.url).pathname===index.pathname?'./':req
+   const path=new URL(req.url).pathname
+   const key=path===index.pathname||path===new URL('./map.html',index).pathname?'./':req
    const cached=await cache.match(key,{ignoreSearch:true})
    if(cached)return cached
    try{

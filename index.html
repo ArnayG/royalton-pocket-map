@@ -161,6 +161,10 @@ dialog a{color:var(--teal);font-weight:600;display:inline-block;padding-block:5p
  #actions,#detail,#directory{left:max(var(--edge),env(safe-area-inset-left))}
  #tools{right:max(var(--edge),env(safe-area-inset-right))}
 }
+#photoTarget{position:absolute;transform:translate(-50%,-50%);border:3px solid #ff6436;border-radius:50%;box-shadow:0 0 0 2px white,0 1px 7px #122f43ab;pointer-events:none}
+.compare{font-size:13px;color:var(--teal);gap:5px;padding:7px 0 4px;background:none}
+.compare svg{width:16px;height:16px}
+@media(max-height:475px){#detail{padding:8px 12px}#detail small{font-size:12px}.compare{padding:4px 0 0}}
 </style>
 </head>
 <body>
@@ -171,7 +175,7 @@ dialog a{color:var(--teal);font-weight:600;display:inline-block;padding-block:5p
 <main id="app">
 <div id="map" tabindex="0" role="region" aria-label="Resort map. Use arrow keys to pan and plus or minus to zoom.">
 <canvas id="plan"></canvas><img hidden id="photo" draggable="false" alt="Original sign and directory" data-src="./sign.jpg">
-<div id="markers"></div></div>
+<div id="photoTarget" hidden></div><div id="markers"></div></div>
 <div class="toolbar">
 <div class="searchbox"><span data-icon="search"></span><input id="search" type="search" enterkeyhint="search" placeholder="Search places or numbers" aria-label="Search places or numbers" autocomplete="off"><button id="clear" aria-label="Clear search" hidden data-icon="close"></button></div>
 <div id="filters"></div>
@@ -195,104 +199,107 @@ dialog a{color:var(--teal);font-weight:600;display:inline-block;padding-block:5p
 </main>
 <dialog id="help"><div class="panelHead"><h2>Offline map</h2><button data-icon="close" class="close" aria-label="Close"></button></div>
 <div id="notes"></div>
-<p>This is an illustrated guide based on the photographed sign. Locations and paths are approximate. The red pin marks the sign itself.</p>
+<p>The map follows the resort sign. Select a place and tap “View on sign” to compare its position. Faint paths, the shoreline and the bottom edge of the Hideaway beach section are approximate. The red pin marks the sign itself.</p>
 <p>In portrait view, the beach is at the top. Turn your phone sideways to match the sign.</p>
 </dialog>
-<script>// Positions are schematic, taken from the photographed resort sign.
+<script>// Coordinates are pixels in the 1280 × 960 source photograph.
 // number, name, category, x, y, overview label, label direction
 const sections = ['Royalton Splash','Royalton Punta Cana','Hideaway','Guest rooms','Map landmarks']
 const groups = [
 [
-[1,'Lobby and Hospitality Room','Services',120,297,'Lobby','w'],
-[2,'Diamond Club Lounge','Services',120,233],
-[3,'Swim-up Bar','Bars',199,270],
-[4,'Bubbles Pool / Jacuzzi','Pools',219,229,'Bubbles Pool','n'],
-[5,'Kids Pool','Pools',250,257],
-[6,'Plaza Bellini','Activities',263,188],
-[7,'Mexicana Cantina','Dining',265,146],
-[8,'Bellini Bar','Bars',294,167],
-[9,'Bella Cucina Restaurant','Dining',308,207],
-[10,'Selections Buffet Restaurant','Dining',407,178,'Selections Buffet','n'],
-[11,'Royalton Splash and Pool Bar','Bars',445,274,'Splash Pool','s'],
-[12,'Kids Pool','Pools',481,285],
-[13,'Under the Sea Restaurant','Dining',444,527],
-[14,'Medical Center','Services',469,550],
-[15,'Gift Shop','Services',495,550],
-[16,'Kids Club','Activities',535,522,'Kids Club','s'],
-[17,'Social Plaza','Activities',520,462],
-[18,'Tennis Facilities','Activities',323,434,'Tennis Courts','s'],
-[19,'Beans Caffe','Dining',558,475],
-[20,'Bites Snack Bar','Dining',575,497],
-[21,'Hang Out Teens Club','Activities',588,469],
-[22,'Social Bar and Arcade','Bars',560,421],
-[23,'Wave Pool','Pools',600,431],
-[24,'Kids Pool','Pools',573,377],
-[25,'Water Park','Activities',642,349,'Water Park','n'],
-[26,'Parking','Services',119,396],
-[27,'Royalton Excursions Desk','Services',111,334],
-[36,'Royalton Splash Beach Area','Beach',1243,427,'Splash Beach','e']
+[1,'Lobby and Hospitality Room','Services',171.5,647.5,'Lobby','w'],
+[2,'Diamond Club Lounge','Services',171.5,616],
+[3,'Swim-up Bar','Bars',235.5,630],
+[4,'Bubbles Pool / Jacuzzi','Pools',252,610,'Bubbles Pool','n'],
+[5,'Kids Pool','Pools',276.5,618],
+[6,'Plaza Bellini','Activities',291,593],
+[7,'Mexicana Cantina','Dining',288,567.5],
+[8,'Bellini Bar','Bars',306.5,579.5],
+[9,'Bella Cucina Restaurant','Dining',315,601],
+[10,'Selections Buffet Restaurant','Dining',401.5,586,'Selections Buffet','n'],
+[11,'Royalton Splash and Pool Bar','Bars',438.5,636.5,'Splash Pool','s'],
+[12,'Kids Pool','Pools',460.5,639.5],
+[13,'Under the Sea Restaurant','Dining',432,771.5],
+[14,'Medical Center','Services',451.5,783],
+[15,'Gift Shop','Services',465,783],
+[16,'Kids Club','Activities',500,768,'Kids Club','s'],
+[17,'Social Plaza','Activities',492,740.5],
+[18,'Tennis Facilities','Activities',333,712,'Tennis Courts','s'],
+[19,'Beans Caffe','Dining',524,742],
+[20,'Bites Snack Bar','Dining',533,751.5],
+[21,'Hang Out Teens Club','Activities',535.5,739],
+[22,'Social Bar and Arcade','Bars',522.5,717.5],
+[23,'Wave Pool','Pools',553.5,721.5],
+[24,'Kids Pool','Pools',530.5,693],
+[25,'Water Park','Activities',588.5,679.5,'Water Park','n'],
+[26,'Parking','Services',172,698],
+[27,'Royalton Excursions Desk','Services',166.5,661],
+[36,'Royalton Splash Beach Area','Beach',1168,720.5,'Splash Beach','e']
 ],[
-[1,'Lobby','Services',932,385,'Lobby','e'],
-[2,'Royalton Plaza','Activities',993,344,'Royalton Plaza','n'],
-[3,'Theater','Activities',848,263,'Theater','n'],
-[4,'The Royal Spa','Activities',934,502,'Royal Spa','s'],
-[5,'Wedding Gazebo','Services',1014,376],
-[6,'Wedding Office','Services',857,494],
-[7,'Beach Wedding Gazebo','Beach',1196,343],
-[8,'Info Point','Services',928,428],
-[9,'Vacation Club','Services',958,469],
-[10,'Gym','Activities',898,455],
-[11,'Shops','Services',963,405],
-[12,'Guest Services','Services',895,392],
-[13,'Scoops Gelato and Caffe Lounge','Dining',935,346],
-[14,'Convention Center','Services',899,333],
-[15,'Casino','Activities',871,346],
-[16,'XS Disco','Bars',874,301],
-[17,'Score Sports Bar','Bars',906,314],
-[18,'Martini Bar','Bars',913,289],
-[19,'Zen Teppanyaki & Sushi Bar','Dining',937,274],
-[20,'Gourmet Marché','Dining',957,241],
-[21,'Hunter Steak House','Dining',978,207],
-[22,'Jade Restaurant','Dining',1172,514,'Jade','w'],
-[23,'Beach Grill / Grazie Trattoria','Dining',1159,464],
-[24,'Sands Beach Bar','Bars',1205,461],
-[25,'Dips Pool Bar','Bars',1146,237],
-[26,'Towel Station / Entertainment Information','Services',1068,212],
-[27,'Relax Pool','Pools',1096,294,'Relax Pool','s'],
-[28,'Kids Pool','Pools',1140,330],
-[29,'Infinity Pool','Pools',1175,266,'Infinity Pool','e'],
-[30,'Royalton Beach Area','Beach',1180,173,'Royalton Beach','e'],
-[31,'Water Sports Center','Beach',1271,585,'Water Sports','w'],
-[32,'Garden Gazebo','Services',753,307,'Garden Gazebo','n'],
-[33,'Diamond Club Lounge','Services',1206,549],
-[34,'Diamond Club Pool','Pools',1106,79],
-[35,'Diamond Club Beach Bar','Bars',1137,28],
-[36,'Royalton Splash Beach Area','Beach',1243,427,'Splash Beach','e'],
-[37,'Direction to Royalton Splash, Kids Club and Water Park','Services',797,470],
-[38,'Culinary Experience','Dining',1217,526],
-[39,'Royalton Excursions Desk','Services',954,443]
+[1,'Lobby','Services',834,705,'Lobby','e'],
+[2,'Royalton Plaza','Activities',889,682,'Royalton Plaza','n'],
+[3,'Theater','Activities',783,632,'Theater','n'],
+[4,'The Royal Spa','Activities',836,752,'Royal Spa','s'],
+[5,'Wedding Gazebo','Services',903.5,697],
+[6,'Wedding Office','Services',790.5,747],
+[7,'Beach Wedding Gazebo','Beach',1118,678.5],
+[8,'Info Point','Services',834,718],
+[9,'Vacation Club','Services',849,731],
+[10,'Gym','Activities',820,727.5],
+[11,'Shops','Services',849,710.5],
+[12,'Guest Services','Services',819.5,693.5],
+[13,'Scoops Gelato and Caffe Lounge','Dining',839,684.5],
+[14,'Convention Center','Services',822.5,678.5],
+[15,'Casino','Activities',808.5,678.5,'Casino','w'],
+[16,'XS Disco','Bars',813,659,'XS Disco','w'],
+[17,'Score Sports Bar','Bars',829.5,669.5],
+[18,'Martini Bar','Bars',836.5,659],
+[19,'Zen Teppanyaki & Sushi Bar','Dining',858.5,654],
+[20,'Gourmet Marché','Dining',875,636.5],
+[21,'Hunter Steak House','Dining',892.5,618],
+[22,'Jade Restaurant','Dining',1096.5,762,'Jade','w'],
+[23,'Beach Grill / Grazie Trattoria','Dining',1085.5,732.5],
+[24,'Sands Beach Bar','Bars',1129.5,734],
+[25,'Dips Pool Bar','Bars',1040.5,618],
+[26,'Towel Station / Entertainment Information','Services',977.5,615],
+[27,'Relax Pool','Pools',992.5,648.5,'Relax Pool','s'],
+[28,'Kids Pool','Pools',1035.5,669.5],
+[29,'Infinity Pool','Pools',1063,633.5,'Infinity Pool','e'],
+[30,'Royalton Beach Area','Beach',1069.5,586,'Royalton Beach','e'],
+[31,'Water Sports Center','Beach',1195,798,'Water Sports','w'],
+[32,'Garden Gazebo','Services',709.5,659,'Garden Gazebo','n'],
+[33,'Diamond Club Lounge','Services',834,731.5],
+[34,'Diamond Club Pool','Pools',1004,545.5],
+[35,'Diamond Club Beach Bar','Bars',1028,510],
+[36,'Royalton Splash Beach Area','Beach',1168,720.5,'Splash Beach','e'],
+[37,'Direction to Royalton Splash Punta Cana, Kids Club, Hang Out & Splash Park','Services',744.5,739.5],
+[38,'Culinary Experience','Dining',1126.5,776],
+[39,'Royalton Excursions Desk','Services',845,721.5]
 ],[
-[40,'Hideaway Lounge','Services',1110,375],
-[41,'Hideaway Pool','Pools',1130,412,'Hideaway Pool','w'],
-[42,'Hideaway Pool Bar','Bars',1145,389],
-[43,'Dorado Restaurant','Dining',1234,546],
-[44,'Hideaway Beach Bar','Bars',1257,526],
-[45,'Hideaway Beach Area','Beach',1283,504,'Hideaway Beach','e']
+[40,'Hideaway Lounge','Services',970,689.5],
+[41,'Hideaway Pool','Pools',1030,704,'Hideaway Pool','w'],
+[42,'Hideaway Pool Bar','Bars',1047,716],
+[43,'Dorado Restaurant','Dining',1142,780],
+[44,'Hideaway Beach Bar','Bars',1174,799],
+[45,'Hideaway Beach Area','Beach',1179,771.5,'Hideaway Beach','e']
 ],[
-['B21','Building 21','Rooms',70,210],
-['B22','Building 22','Rooms',114,148],
-['B23','Building 23','Rooms',205,148],
-['B24','Building 24','Rooms',209,410],
-['B25','Building 25','Rooms',263,402],
-['B26','Building 26','Rooms',307,339],
-['B27','Building 27','Rooms',395,352],
-['B28','Building 28','Rooms',500,329],
-['B29','Building 29','Rooms',552,179]
+['B21','Building 21','Rooms',135.5,616.5],
+['B22','Building 22','Rooms',156.5,571.5],
+['B23','Building 23','Rooms',244,568.5],
+['B24','Building 24','Rooms',247.5,713],
+['B25','Building 25','Rooms',293.5,708.5],
+['B26','Building 26','Rooms',320.5,673.5],
+['B27','Building 27','Rooms',393,683],
+['B28','Building 28','Rooms',501.5,656.5],
+['B29','Building 29','Rooms',521,584]
 ],[
-['pin','Map sign','Landmarks',353,294,'Map sign','s'],
-...[[94,277],[343,364],[522,415],[626,282],[842,455],[105,397]].slice(0,5).map(([x,y],i)=>['bus','Tram stop '+(i+1),'Landmarks',x,y])
+['pin','Map sign','Landmarks',354.5,636,'Map sign','s'],
+...[[149,638],[344.5,683],[489.5,716.5],[574,644],[779,733]].map(([x,y],i)=>['bus','Tram stop '+(i+1),'Landmarks',x,y])
 ]]
-const places=groups.flatMap((group,s)=>group.map(([n,name,cat,x,y,label,dir],i)=>({n,name,cat,x,y,label,dir,s,id:s+'-'+i})))
+const mapScale=1.2
+const mapX=x=>(x-75)*mapScale
+const mapY=y=>(y-650)*mapScale+320
+const places=groups.flatMap((group,s)=>group.map(([n,name,cat,x,y,label,dir],i)=>({n,name,cat,photoX:x,photoY:y,x:mapX(x),y:mapY(y),label,dir,s,id:s+'-'+i})))
 </script><script>// Illustrated plan in sign coordinates. The background is painted once,
 // with extra scenery beyond the map edges for panning and tall screens.
 function paintPlan(c) {
@@ -342,11 +349,11 @@ function paintPlan(c) {
   }
   for(let i=0;i<1050;i++){
     let x=rand()*2000-590,y=rand()*1580-440
-    if(x>16&&x<1240&&y>13&&y<630)continue
+    if(x>-12&&x<1380&&y>85&&y<558)continue
     for(let j=0;j<7;j++)bush(x+rand()*45,y+rand()*33,rand()*14+5)
     if(i%2)palm(x+12,y+16,rand()*.86+.6)
   }
-  const coast='M1170 -1100 C1100 -412 1085 -136 1160 60 S1192 268 1245 409 S1320 638 1297 746 S1220 1050 1360 1800'
+  const coast='M970 -1100 C950 -450 990 -65 1110 150 S1220 315 1322 494 S1510 840 1610 1800'
   const shore=coast+' L2400 1800V-1100Z'
   function tide(offset,color,width=0){
     at(offset,0,0,()=>path(width?coast:shore,width?null:color,color,width||1))
@@ -365,103 +372,173 @@ function paintPlan(c) {
     })
   }
   c.restore()
-  function walk(d,w=8){
-    path(d,null,'#c6d4ad',w+2);path(d,null,cream,w)
+  // Buildings, circulation, and pools all use the same source pixel grid.
+  c.save()
+  c.translate(mapX(0),mapY(0))
+  c.scale(mapScale,mapScale)
+  function garden(x,y,s){
+    for(let i=0;i<6;i++)bush(x+(rand()-.5)*s*13,y+(rand()-.5)*s*14,s*(3+rand()*5))
+    palm(x,y,s*.79)
   }
-  const road='M-220 87Q46 101 163 102 L839 76Q938 75 883 138 C858 177 794 185 805 260 Q830 356 782 405 C700 500 895 566 926 560 L1112 555 Q1204 575 1232 636 M-80 455 Q94 395 180 457 C250 497 361 601 518 591 S665 540 782 519 Q832 511 874 528 M84 101Q23 121 26 196L29 361Q31 427 77 429 M781 404Q760 382 725 382L692 382Q664 381 666 337 Q664 271 631 270L562 276 Q536 267 530 236Q511 208 471 238 Q444 260 418 231 L380 210 Q356 196 351 247 L342 361Q341 422 393 445 Q472 488 522 411 Q535 389 536 364'
-  path(road,null,'#becfab',21);path(road,null,'#fffbee',18);path(road,null,'#dedbca',13)
-  c.setLineDash([6,6]);path(road,null,'#fffcef',1.4);c.setLineDash([])
-  walk('M31 273L128 274Q159 274 163 329Q184 394 239 366L284 320L339 302 M96 428L95 197Q104 178 141 180H244L254 137L352 129L377 104 M154 273Q135 222 185 181 M303 190L322 266L351 275 M192 333Q266 300 295 341 M372 411L317 409L272 507 M315 478L406 514L468 465 M509 485L444 489L438 578 M358 221L428 219L451 212L481 232 M492 219L523 198L558 247L622 246L626 280 M395 303L395 257L373 241 M409 349L453 349L518 383 M514 460L527 423L579 450L625 375L662 362 M582 447L619 511L671 501L676 388 M528 575L551 515L564 486 M632 505L637 572')
-  walk('M810 258L875 304L933 289L988 240L1003 190L954 132L891 136 M775 410L749 311L805 273 M858 171L909 229L941 271 M819 352L855 337L906 367L966 357L993 333L1009 288L992 226 M950 145L987 113L1135 103 L1169 171L1091 184L1017 193 M973 290L1034 264L1039 208L1089 188 M1197 340L1038 348L1032 275 M1041 349L1041 431L972 434L948 373 M862 350L837 429L854 463L885 536 M927 345L926 405L922 556 M959 455L991 393L1050 391 M972 442L981 552 M1060 554L1056 436L1129 431L1174 413L1168 370L1199 337 M1145 554L1150 481L1200 464L1241 535L1267 586 M1169 173Q1210 213 1199 337L1253 478 M1133 110L1124 54L1090 6 M1158 463L1156 423 M561 247L571 273')
-  // Paths and planted borders
-  for(let i=0;i<148;i++){
-    let x=rand()*1120,y=rand()*610
-    if(y<107||y>566||(x>680&&x<740)||(x>295&&x<347)||x<60){
-      for(let j=0;j<6;j++)bush(x+rand()*19,y+rand()*16,3+rand()*6)
-    }
+  for(let i=0;i<180;i++){
+    const x=rand()*1120-50, y=i%2?rand()*82+406:rand()*93+830
+    if(x<920||y>820)garden(x,y,rand()*.75+.55)
   }
-  function roof(x,y,w,h,a=0,pale=false){
-    at(x,y,a,()=>{
-      const l=-w/2,t=-h/2,m=Math.min(w,h)*.37
-      rect(l+3,t+6,w,h,'#647a5952',3)
-      rect(l-1,t-1,w+2,h+4,'#b89771',2)
-      rect(l-1,t-1,w+2,h+2,'#fff9e6',2)
-      rect(l+1,t+1,w-2,h-2,pale?'#e5c896':'#e3936f',1)
-      const pts=w>h?[l+m,0,-l-m,0]:[0,t+m,0,-t-m]
-      let [u,v,k,b]=pts
-      path(`M${l+1} ${t+1}H${-l-1}L${k} ${b}L${u} ${v}Z`,pale?'#fae3b1':'#ffc29a')
-      path(`M${l+1} ${t+1}V${-t-1}L${u} ${v}Z`,pale?'#f2d9a8':'#f6ab83')
-      path(`M${-l-1} ${-t-1}H${l+1}L${u} ${v}L${k} ${b}Z`,pale?'#ceab7a':'#cc785b')
-      path(`M${u} ${v}L${k} ${b}`,null,'#ffdaa5',1.5)
-      for(let i=6;i<w-3;i+=8)rect(l+i,-t,5,2,'#fff5da')
-    })
+  for(const [x,y] of [[121,564],[168,520],[212,505],[231,509],[351,517],[398,514],[480,522],[511,512],[568,566],[588,516],[611,585],[610,606],[650,641],[674,549],[688,736],[710,547],[734,514],[736,605],[792,502],[794,548],[837,519],[883,508],[927,511],[972,502],[179,764],[214,749],[248,772],[521,805],[551,769],[612,760],[643,775],[655,720],[875,777],[921,789],[1006,789],[1031,793],[245,660],[381,551],[500,603],[475,606],[356,651],[338,669],[725,650],[782,666],[933,653]]){
+    garden(x,y,.36+rand()*.36)
   }
+  // Palm line separating the pool decks from the beach on the sign.
+  for(const [x,y] of [[1015,502],[1010,514],[1023,524],[1028,540],[1043,549],[1055,574],[1064,585],[1082,597],[1089,613],[1093,631],[1100,650],[1107,660],[1112,675],[1124,691],[1130,707],[1144,713],[1156,739],[1159,757],[1169,788]]){
+    palm(x,y,.38);palm(x+9,y+4,.29)
+  }
+  // Main road, tram loops and parking. Thin paths below follow the visible spurs.
+  const road=`M96 574Q101 542 131 544L515 547L818 532Q855 531 828 565Q803 598 778 595Q748 595 750 632C750 665 756 683 731 708Q722 726 718 759Q718 788 745 788H805Q824 803 850 790Q865 785 861 766
+  M98 711Q125 721 154 717Q197 712 221 726Q385 807 546 785L603 782Q644 780 718 759
+  M98 711Q140 716 149 694Q151 671 171 667Q195 665 199 698Q201 717 221 726
+  M171 667Q169 633 148 639Q121 659 148 635
+  M175 633C213 633 204 700 221 715Q280 749 307 718C323 693 328 683 344 683Q362 683 378 708Q406 748 459 742Q479 741 489 716L519 654Q530 631 573 644Q602 648 608 676Q608 698 625 698H689Q714 698 731 708
+  M344 683L344 633L299 626Q288 662 269 666Q251 672 217 650
+  M344 633L387 624 M747 683C776 696 790 677 796 719L801 741Q816 782 779 777Q743 764 718 759Q744 760 750 723Q754 705 773 690 M770 688V720Q769 742 793 740M779 734L749 761 M825 795L974 772`
+  path(road,null,'#a6bd9d',9);path(road,null,cream,7.8);path(road,null,'#dfdacc',5.2)
+  c.setLineDash([4,4]);path(road,null,'#fffdf6',.9);c.setLineDash([])
+  path('M151 711L157 680L184 677L194 707Z M310 549L379 549L379 566H321Z M96 709V742L130 733L131 713Z M402 754H418V780H402Z M683 679H704V701H693Z M533 784L555 765H585L595 784Z','#dfdacc','#b8b6a6',.65)
+  for(let i=0;i<4;i++)rect(156,686+i*6,33,1.5,cream)
+  function walk(d,w=3){
+    path(d,null,'#aabd93',w+1);path(d,null,cream,w)
+  }
+  walk(`M144 594L159 604M159 576L165 598 M188 579L188 596 M217 579L217 593 M268 575V596M144 616L158 627
+    M170 646V614M152 622Q154 594 172 594Q191 594 188 626L205 615V604H188
+    M188 626L200 631L211 645L235 663L230 680M230 663L237 652M265 689V667M298 673L285 660
+    M276 603L297 594L299 627L318 632 M290 589V574 M300 587L311 603
+    M345 687L353 742 M339 632L310 648M376 623L406 608L420 618H468L504 611V584M431 617V574
+    M469 618Q482 645 462 685L431 682Q404 682 398 657L395 629M430 683L415 698 M462 685L475 701L469 718L451 716M475 701L487 690L503 696L503 709L483 718L481 733
+    M481 616L485 632L506 641L516 629L505 609 M488 716L461 760L451 759M491 719L533 770M493 738L485 753L467 763H436 M498 767L518 746
+    M510 680L535 681L554 687 M531 747L551 756 M555 754L573 739M566 751L567 764`,3.1)
+  walk(`M841 565L876 569L918 538M898 560L916 588L931 570L930 550M916 588L915 610L901 628L862 665L881 679
+    M960 594L977 615M992 590V603 M949 632L923 612L914 612L901 598
+    M945 652L917 662L906 667L895 670 M839 675L850 664L869 695L872 729H885 M873 714L895 714L910 726L981 730M932 682L934 726 M965 743L981 740
+    M1018 682L1015 722M1014 698L1036 695 M1050 693L1078 682
+    M750 640L766 634 M771 648L757 657L751 652 M806 750L817 751 M860 765L884 770
+    M1061 762L1087 767 M117 680L135 689`,2.9)
+  // Pool decks and plaza paving. No lines here indicate routes through a building.
+  path('M203 621Q197 598 217 592Q228 590 248 596Q271 587 290 606L283 640Q280 672 252 656Q239 643 219 640Z M412 621Q466 611 468 630L460 679L427 678Q399 676 412 621Z','#f0e4c9')
+  path('M515 686Q524 646 550 646L577 650Q599 660 602 687L614 758L560 758L542 747L508 712Z','#e8e3c8')
+  path('M782 614L808 628L819 656L803 670L789 653Z M806 606L842 566L876 594L841 636Z','#dfd2b3','#bbad95',.6)
+  path('M857 678L905 625Q929 660 929 717L871 717Q869 695 857 678Z','#e8dfc8','#b6c0a8',.7)
+  path('M950 631Q997 583 1048 608L1077 655Q1083 704 1041 697Q1018 692 1010 682L977 681Q944 674 950 631Z','#f5e5c2','#cfc5a9',.7)
   function pool(d){
-    path(d,'#50c8de','#fff8dc',11)
-    path(d,null,'#33b5ce',2)
-    path(d,null,'#9be6ed',1)
+    path(d,'#54c9de','#ffffe9',2.4)
+    path(d,null,'#279fb6',.8)
     c.save();c.clip(new Path2D(d))
-    for(let i=0;i<1600;i++){
-      let x=rand()*1200,y=rand()*500
-      path(`M${x} ${y}q3 -2 7 0t7 0`,null,'#ffffff55',1.2)
+    for(let i=0;i<550;i++){
+      const x=rand()*1100,y=rand()*225+522
+      path(`M${x} ${y}q1.5 -1 3 0t3 0`,null,'#ffffff77',.7)
     }
     c.restore()
   }
-  pool('M165 236 Q162 207 204 203 Q238 194 251 228 C294 231 298 298 258 295 Q234 287 241 268 Q225 253 212 278 C200 310 165 285 179 260Z')
-  pool('M419 286 Q413 243 455 260 C498 241 505 303 475 318 Q413 354 419 286Z')
-  pool('M543 332Q561 282 622 304Q674 316 642 359 C618 387 595 352 589 382 Q550 408 543 332Z')
-  pool('M599 395L638 425Q625 464 594 450Q574 434 599 395Z')
-  pool('M1080 265 Q1083 243 1110 256 L1129 290Q1132 311 1098 310Q1034 318 1059 281Z M1128 220 Q1152 185 1175 235L1189 291Q1184 321 1163 285Z M1127 328Q1143 300 1166 326Q1162 353 1127 328Z')
-  pool('M1063 78L1073 43L1109 53Q1149 100 1108 98L1085 96Z M1056 410L1060 392L1113 397Q1159 369 1149 410Q1131 431 1056 410Z')
-  for(let i=0;i<3;i++){
-    at(646-i*10,473,.03,()=>{
-      path('M-2 -29V-8 C-24 -4 17 11 -1 30',null,'white',8)
-      path('M-2 -29V-8 C-24 -4 17 11 -1 30',null,['#ff9355','#95bf4a','#4aa7d8'][i],5)
+  pool('M217 621Q214 607 226 603Q234 601 239 607C252 596 257 606 254 622Q260 626 264 632Q274 634 272 648Q269 656 260 653L257 645Q248 648 240 639L229 633Q218 633 217 621Z M268 608L281 614L277 626L266 624Z')
+  pool('M365 614Q368 593 376 607L376 613Q391 617 383 625Q367 634 365 614Z M419 647Q420 637 432 641L441 643Q464 626 464 651Q465 662 455 665Q460 676 452 673L449 667Q435 675 430 663Q415 658 419 647Z')
+  pool('M516 674Q514 657 535 651Q555 645 578 652Q600 662 586 677Q560 685 544 685Q543 699 526 704Q514 703 520 691L531 684Z M536 737L548 697L569 711L549 731L542 744Z M573 713H586V746H573Z M590 696H608V716H590Z')
+  pool('M929 551L993 548L993 534Q1007 532 1012 546Q1026 549 1023 571V588L1014 593L949 584L926 603L920 596L932 577Z')
+  pool('M976 641Q997 645 1010 634L1018 655L1007 660Q1005 668 998 662L974 661L977 651Z M1031 658L1050 662V671L1027 674Z M1051 607Q1068 629 1072 650Q1080 654 1074 660L1055 661Q1051 645 1035 632Z')
+  pool('M879 652L904 626L921 663L928 714H898L895 686L916 674L904 649L886 659Z M1012 710L1015 737L982 741V723H1008V710Z M1016 724L1050 722L1051 730L1016 736Z M1027 701L1049 703L1050 716Q1034 718 1024 711Z')
+  // A single outline per continuous footprint. Interior shade follows the
+  // outside edge, never dividing a wing into freestanding buildings.
+  function building(d,guest=false){
+    c.save()
+    c.translate(.9,1.8);path(d,'#4353374a','#43533742',1.1)
+    c.restore()
+    path(d,guest?'#eaa077':'#efc272',guest?'#965f45':'#a67339',1)
+    c.save()
+    c.clip(new Path2D(d))
+    path(d,null,guest?'#cf805e':'#d7a051',6.6)
+    path(d,null,guest?'#fff1cf':'#fff7d9',1.9)
+    c.restore()
+  }
+  function bed(x,y){
+    at(x,y,0,()=>{
+      dot(0,0,5.8,'#fff5e6db')
+      rect(-4.2,.6,8.4,1.1,'#885039')
+      rect(-4.2,-2.7,1,5.4,'#885039')
+      rect(3.3,-.7,1,3.4,'#885039')
+      rect(-1.5,-1.6,5.3,2,'#885039',.6)
+      dot(-2.4,-.6,.75,'#885039')
     })
   }
-  for(let i=0;i<3;i++)at(589,337,i*2,()=>{
-    path('M0 0C32 -22 31 21 9 18',null,'#fff9e6',8)
-    path('M0 0C32 -22 31 21 9 18',null,['#f47954','#ffce39','#92bc4c'][i],5)
-  })
-  function court(x,y,a){
+  // Splash lodging, B21–B29. The bent B29 wing continues to the east block.
+  for(const d of [
+    'M128 630V593L156 561H268V577H163L144 599V630Z',
+    'M224 708L235 678L265 689L253 719Z',
+    'M266 689L297 673L312 701L281 718Z',
+    'M297 673L305 641L333 648L325 680Z',
+    'M377 639H405V672L400 672L408 683L402 689L412 696L416 693L426 702V698H452V727H426V718L415 714L410 719L400 709L405 703L396 696L393 700L383 690L385 672H377Z',
+    'M469 683L480 647L506 654L496 689Z',
+    'M441 570L518 569L530 581L536 577L554 598L546 604L549 608H557V598H585V629H557V620H543L535 613L530 617L513 596L519 590L513 582H494V591H441Z'
+  ])building(d,true)
+  // Bellini and Splash pools, social plaza and water park.
+  for(const d of [
+    'M166 676V661H161V636H166V613H177V636H182V661H177V676Z',
+    'M279 557H299V577H279Z','M297 580L307 570L317 580L307 589Z',
+    'M308 592H323V616H308Z','M333 573H359V614H333Z',
+    'M379 572L388 564L396 571H408L417 564L425 572V603L417 611L408 603V612H398V603L388 611L379 603Z',
+    'M425 626L457 625V634H446V654H436V636H425Z',
+    'M129 705H136V738H129Z','M134 679L146 686L139 696L128 690Z',
+    'M355 705L365 703L369 736L359 737Z',
+    'M422 756H447V753H457V764H447V759H444V772H470V785H444V783H422Z',
+    'M480 775L500 755L512 767L491 783Z',
+    'M504 715Q513 700 535 711L533 727L529 737L543 750L533 758L522 745Z'
+  ])building(d)
+  // The casino and XS Disco are within the same continuous building as
+  // the lobby. The entrance canopy extends to the west and spa to the south.
+  building('M761 628L777 610L810 632L785 659Z')
+  building('M827 640L876 585L902 607L852 662Z')
+  building(`M789 684L815 649L841 669L836 676L846 695L853 695L857 711L851 715L854 735H863V766L817 764L818 728L814 718L803 722L807 732L790 736L785 720L797 716L795 712L803 710L805 716L814 712L809 701Z`)
+  // Spa attachment and entrance shade. No perimeter across either join.
+  path('M818 735L836 742L854 735M795 717L800 733',null,'#b77f3e',.65)
+  // Punta Cana and Hideaway guest wings and the two swim-up fronts.
+  for(const d of [
+    'M862 528L924 524L926 558L865 562Z',
+    'M929 523L991 518L994 552L931 556Z',
+    'M926 596L949 564L1018 558L1021 593L965 596L952 616Z',
+    'M875 747L897 722L914 737L973 740L972 773L900 771Z',
+    'M939 690L1009 689L1010 724L939 725Z',
+    'M980 739L1050 729L1054 763L984 773Z'
+  ])building(d,true)
+  for(const xy of [[138,597],[221,570],[245,698],[288,693],[315,659],[391,656],[405,696],[438,714],[487,668],[532,596],[893,546],[959,540],[981,580],[928,754],[973,709],[1015,751]])bed(...xy)
+  building('M1074 721L1098 717L1103 749L1079 753Z')
+  building('M1090 757L1107 754L1108 762L1123 760L1124 768L1140 766L1143 785L1126 787L1125 779L1110 782L1108 773L1093 775Z')
+  dot(1125,742,7.6,'#c58247');dot(1125,742,6.6,'#f3d08b')
+  path('M1103 682L1114 672L1127 687L1115 697Z','#fff1cd','#bc9b74',1.1)
+  // Dashed Hideaway outlines follow the sign, including the two beach sections.
+  c.setLineDash([5,4])
+  path('M929 684H1057V775H975V727H929Z M1108 760H1147V791H1108Z M1154 759H1199V802H1154Z',null,'#98629a',1.35)
+  c.setLineDash([])
+  function court(x,y,a,soccer=false){
     at(x,y,a,()=>{
-      rect(-15,-27,30,54,'#59a883',2)
-      rect(-10,-21,20,42,'#72b8ac')
-      path('M-10 -21H10V21H-10Z M-7 -21V21M7 -21V21M-7 -13H7 M-7 13H7M0 -13V13M-14 0H14',null,'#fffee4',.85)
-    })
-  }
-  court(310,457,-.21);court(342,450,-.21);court(390,505,-1.27);court(53,331,.02)
-  ;[[70,205,28,63,0],[89,163,27,49,.79],[149,145,87,27],[217,145,44,27],[206,394,41,62,.32],[259,394,43,57,-.35],[299,328,39,65,.26],[393,339,33,75,-.08],[504,332,29,60,.31],[494,165,89,30],[554,182,34,65,-.68],[601,210,62,32],[614,219,34,49],[971,92,66,52,-.08],[1052,85,74,48,-.08],[1080,148,104,51,-.08],[1025,172,52,39,-.8],[1007,484,81,57,.08],[1089,490,78,62,-.08],[1071,372,79,33]].forEach(a=>roof(...a))
-  ;[[123,298,26,78],[121,221,31,40],[120,391,47,30],[264,163,21,64],[302,185,25,70,-.29],[347,177,31,64],[404,176,53,65],[444,414,38,43],[414,389,33,26,-.61],[444,527,26,44],[481,550,54,26],[530,523,21,50,.66],[561,421,32,34,.7],[566,479,38,30,-.23],[629,334,21,22],[850,260,49,64,-.79],[906,201,57,61,.68],[952,245,49,112,.76],[894,335,74,44,-.56],[928,392,48,75,-.35],[932,480,56,79],[853,490,33,32],[998,343,28,35],[1159,465,29,57,-.2],[1183,515,53,27],[1214,543,40,25],[1255,518,19,18],[1268,582,27,20],[1125,30,26,18],[1147,227,24,18],[199,265,19,17],[444,268,26,17],[1144,389,21,15],[1203,460,20,17],[960,427,20,33]].forEach(([x,y,w,h,a])=>roof(x,y,w,h,a,true))
-  function umbrella(x,y,r,col='#e3ac63'){
-    dot(x+2,y+3,r,'#906c4938')
-    at(x,y,.15,()=>{
-      for(let i=0;i<8;i++){
-        c.rotate(Math.PI/4)
-        path(`M0 0L0 ${r}L${r*.708} ${r*.708}Z`,i%2?col:'#fff6dc')
+      const w=soccer?26:15.4,h=soccer?41:31
+      rect(-w/2,-h/2,w,h,'#318b63',.4)
+      if(soccer){
+        path('M-12 0H12M-5 -20V-15H5V-20M-5 20V15H5V20M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',null,'#e2f2c6',.5)
+      }else{
+        rect(-5.5,-12,11,24,'#479b87')
+        path('M-5.5 -12H5.5V12H-5.5Z M-4 -12V12M4 -12V12M-4 -7H4M-4 7H4M0 -7V7M-7.5 0H7.5',null,'#ebffe8',.45)
       }
     })
   }
-  ;[[753,307],[1015,376],[1196,343]].forEach(([x,y])=>umbrella(x,y,17,'#c99358'))
-  for(let i=0;i<30;i++){
-    const y=i*27-70,x=1169+y*.26+Math.sin(i*.26)*5
-    if(i%7===0||i===15||i===20||i===22)continue
-    at(x,y,-.27,()=>{
-      for(let j=0;j<2;j++){
-        rect(2,j*8-6,13,5,'#e4c990',1);rect(1,j*8-7,13,5,'#fffcef',1)
-      }
-      umbrella(0,0,6,i%3?'#ec9767':'#61beba')
-    })
-  }
-  for(const [x,y,n,a] of [[161,199,7,-.48],[201,302,5,.24],[411,308,5,1.4],[539,300,5,-.45],[1064,244,6,-.14],[1072,322,5,.12],[1184,226,5,1.25]]){
-    at(x,y,a,()=>{for(let i=0;i<n;i++){rect(9*i,0,5,11,'#cbad7977',1);rect(9*i-1,-1,5,11,'#fffdf0',1);if(i%3===0)umbrella(9*i+3,-2,4.7)}})
-  }
-  const palms=[[39,138],[54,252],[71,364],[146,352],[157,369],[159,321],[178,404],[140,210],[222,187],[218,340],[246,319],[267,286],[288,299],[302,247],[319,276],[316,386],[351,308],[365,326],[382,247],[368,143],[446,143],[471,200],[513,228],[494,378],[462,359],[466,379],[393,463],[370,485],[404,543],[513,489],[540,361],[581,251],[648,229],[652,247],[694,455],[706,438],[728,266],[764,240],[782,328],[714,353],[729,329],[721,496],[682,518],[674,542],[817,399],[818,419],[848,368],[963,355],[973,320],[877,160],[921,105],[992,152],[1040,218],[1027,234],[1111,208],[1161,148],[1137,118],[1168,187],[1208,312],[1208,368],[1198,399],[1179,438],[1030,411],[1132,526],[1152,548],[883,500],[975,523],[851,550],[1239,608],[1223,585],[1224,413],[1255,458]]
-  for(let i=0;i<42;i++)palms.push([44+i*27,rand()*24+38],[rand()*1130,616+rand()*54])
-  for(const [x,y] of palms){
-    for(let i=0;i<6;i++)bush(x+rand()*22-11,y+rand()*22-11,4+rand()*6)
-    palm(x,y,rand()*.55+.78)
-  }
+  court(117.5,663.5,0,true)
+  court(331,726,1.42);court(333.5,742,1.42);court(375.5,757.5,-1.295)
+  // Water park slide bank and splash pad
+  rect(564,749,46,5,'#d29b63',1);rect(593,699,12,54,'#8dc9e3',1)
+  for(let i=0;i<10;i++)rect(597,705+i*4.6,5,1.9,'#397cb1')
+  for(const [d,col] of [
+    ['M571 751V733C570 719 556 741 567 742Q576 741 576 719','#d85445'],
+    ['M581 721V743C581 758 596 742 586 735C579 730 586 725 588 735L588 751','#64a136'],
+    ['M592 750V715','#ffbb21'],['M605 704V751C617 729 600 731 607 743C614 751 612 734 606 727','#234e8c'],
+    ['M528 666C537 679 545 646 557 662S580 665 583 664','#f8bb2e'],
+    ['M530 678Q543 664 555 676T582 672','#267fab']
+  ]){path(d,null,'#fff5e3',3.2);path(d,null,col,1.9)}
+  dot(557,658,8,'#d35647');dot(557,658,4.5,'#ffe4ac')
+  c.restore()
 }
 </script><script>const $=s=>document.querySelector(s)
 const icons={
@@ -491,7 +568,7 @@ const tones=['#007a78','#173f69','#814c93','#995f3d','#526e65']
 const buttons=['All','Dining','Bars','Pools','Beach','Activities','Services','Rooms','Landmarks']
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.getItem('royalton-saved')||'[]'))}catch{}
-let cat='All',zone=-1,favorites=false,selected=null,original=false
+let cat='All',zone=-1,favorites=false,selected=null,original=false,photoPlace=null
 let w,h,vertical,base,scale=1,tx=0,ty=0,midX,midY
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
 const portrait=()=>h>w*1.13
@@ -517,6 +594,27 @@ function resize(){
  scale=base*z;tx=midX-dx*scale;ty=midY-dy*scale;render()
 }
 const maxScale=()=>Math.max(original?5:4.6,base*4)
+// During gestures the overview bitmap follows the fingers. Once the view
+// settles, redraw just the visible area at device resolution for sharp edges.
+const closeUp=document.createElement('canvas')
+plan.after(closeUp)
+let redraw
+function sharpen(){
+ clearTimeout(redraw)
+ closeUp.hidden=true
+ if(original||scale<1.3)return
+ redraw=setTimeout(()=>{
+   const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(3600000/(w*h)))
+   closeUp.width=Math.round(w*ratio);closeUp.height=Math.round(h*ratio)
+   closeUp.style.width=w+'px';closeUp.style.height=h+'px'
+   const c=closeUp.getContext('2d')
+   const [left,top]=project(0,0)
+   c.scale(ratio,ratio);c.translate(left,top)
+   if(vertical)c.rotate(-Math.PI/2)
+   c.scale(scale,scale);paintPlan(c)
+   closeUp.hidden=false
+ },110)
+}
 function zoom(r,x=midX,y=midY){
  const next=clamp(scale*r,base,maxScale())
  tx=x-(x-tx)*next/scale;ty=y-(y-ty)*next/scale;scale=next;render()
@@ -528,8 +626,14 @@ function render(){
  tx=clamp(tx,midX-xLim,midX+xLim);ty=clamp(ty,midY-yLim,midY+yLim)
  $('#minus').disabled=scale<=base+.001
  $('#plus').disabled=scale>=maxScale()-.001
+ sharpen()
  if(original){
    photo.style.transform=`translate(${tx-640*scale}px,${ty-480*scale}px) scale(${scale})`
+   if(photoPlace){
+     const [px,py]=project(photoPlace.photoX,photoPlace.photoY)
+     const size=Math.max(30,scale*(photoPlace.s===3?21:16))
+     $('#photoTarget').style.cssText=`left:${px}px;top:${py}px;width:${size}px;height:${size}px`
+   }
    return
  }
  const [x,y]=project(-450,-510)
@@ -547,6 +651,7 @@ function matches(p){
 }
 const overview=places.slice().sort((a,b)=>priority(b)-priority(a))
 function priority(p){return p.n==='pin'?10:p.label?5:p.s===3?3:p.s===4?1:2}
+const casinoWing=p=>p?.s===1&&(p.n===15||p.n===16)
 const textMeasure=document.createElement('canvas').getContext('2d')
 function drawMarkers(){
  const taken=[],items=[],labels=[]
@@ -568,15 +673,16 @@ function drawMarkers(){
  if(!selected&&vertical&&scale/base<1.23){
    putTitle('Royalton Splash',476,2);putTitle('Royalton Punta Cana',875,2)
  }
- const order=selected?[selected,...overview.filter(p=>p!==selected)]:overview
+ const adjacent=casinoWing(selected)?overview.find(p=>casinoWing(p)&&p!==selected):null
+ const order=selected?[selected,...(adjacent?[adjacent]:[]),...overview.filter(p=>p!==selected&&p!==adjacent)]:overview
  for(const p of order){
-   if(p!==selected&&(!matches(p)||(p.n===36&&p.s===1&&zone===-1&&!favorites)))continue
+   if(p!==selected&&p!==adjacent&&(!matches(p)||(p.n===36&&p.s===1&&zone===-1&&!favorites)))continue
    if(all&&p!==selected&&((p.s===3&&scale<.74)||(p.s===4&&p.n==='bus'&&scale<1.2)))continue
    const [x,y]=project(p.x,p.y)
    if(x<-40||y<-40||x>w+40||y>h+40)continue
    if(!occupy(x,y,p===selected?48:p.s===3?38:gap,p===selected?48:p.s===3?25:gap))continue
    items.push(`<button tabindex="-1" class="point ${p.s===3?'room':''} ${p.n==='pin'?'pin':''} ${p===selected?'active':''}" style="--tone:${tones[p.s]};left:${x}px;top:${y}px" data-id="${p.id}" aria-label="${sections[p.s]} · ${p.name}" title="${p.name}">${format(p)}</button>`)
-   if(p!==selected&&(p.label||!all||scale>1.6)&&p.s!==3)labels.push([p,x,y])
+   if((p!==selected||casinoWing(p))&&(p.label||!all||scale>1.6)&&p.s!==3)labels.push([p,x,y])
  }
  if(!selected&&!vertical&&scale/base<1.85){
    putTitle('Royalton Splash',326,55);putTitle('Royalton Punta Cana',810,620);putTitle('Hideaway',1200,618)
@@ -586,11 +692,13 @@ function drawMarkers(){
  for(const [p,x,y] of labels){
    const name=p.label||p.name
    const width=textMeasure.measureText(name).width+9
-   for(const dir of new Set([p.dir||'s','s','n','e','w'])){
-     const a=x+(dir==='w'?-1:dir==='e'?1:0)*(width/2+16)
-     const b=y+(dir==='n'?-1:dir==='s'?1:0)*(small?23:26)
+   const offset=p===selected?28:16
+   const first=casinoWing(p)&&vertical?(p.n===15?'s':'w'):p.dir||'s'
+   for(const dir of new Set([first,'s','n','e','w'])){
+     const a=x+(dir==='w'?-1:dir==='e'?1:0)*(width/2+offset)
+     const b=y+(dir==='n'?-1:dir==='s'?1:0)*(offset+(small?8:10))
      if(a+width/2>w-(small?57:70)&&b>h-(small?164:180))continue
-     if(a<width/2+3||a>w-width/2-3||b<6||b>h-8||!occupy(a,b,width,18))continue
+     if(a<width/2+3||a>w-width/2-3||b<(h<=476?58:small?111:78)||b>h-8||!occupy(a,b,width,18))continue
      items.push(`<div class="caption" style="left:${a}px;top:${b}px">${name}</div>`);break
    }
  }
@@ -599,8 +707,11 @@ function drawMarkers(){
 function bookmark(p){
  return `<button class="bookmark" aria-label="Save ${p.name}" aria-pressed="${saved.has(p.id)}" data-save="${p.id}">${icon('save')}</button>`
 }
-function info(p){
- return `<span class="num" style="--tone:${tones[p.s]}">${format(p)}</span><strong>${p.name}<small>${placeInfo(p)}</small></strong>`
+function info(p,focus=false){
+ let note=focus&&casinoWing(p)?'<small>Same building as '+(p.n===15?'XS Disco (16)':'Casino (15)')+'</small>':''
+ if(focus&&p.n===44)note='<small>Approximate position. The bottom of the sign is cut off.</small>'
+ const compare=focus?`<button class="compare">${icon('image')} View on sign</button>`:''
+ return `<span class="num" style="--tone:${tones[p.s]}">${format(p)}</span><strong>${p.name}<small>${placeInfo(p)}</small>${note}${compare}</strong>`
 }
 function renderList(){
  const found=places.filter(matches)
@@ -635,20 +746,30 @@ function selectPlace(id){
  const p=places.find(t=>t.id===id)
  closeList();selected=p;detail.hidden=false
  app.classList.add('selected')
- detail.innerHTML=info(p)+bookmark(p)+`<button class="close" aria-label="Close place">${icon('close')}</button>`
- measure();scale=Math.max(scale,1.9,base*1.5)
- const [a,b]=basis(p.x,p.y)
- tx=midX-a*scale;ty=midY-b*scale
+ detail.innerHTML=info(p,true)+bookmark(p)+`<button class="close" aria-label="Close place">${icon('close')}</button>`
+ measure();scale=Math.max(scale,casinoWing(p)?3.55:2.75,base*1.5)
+ const [a,b]=casinoWing(p)?basis(mapX(811),mapY(669)):basis(p.x,p.y)
+ tx=midX-a*scale+(h<=476&&w>560?Math.min(110,w*.14):0)
+ ty=midY-b*scale
  render()
 }
 function togglePhoto(){
+ const target=original?photoPlace:selected
  original=!original
+ photoPlace=original?target:null
+ $('#photoTarget').hidden=!photoPlace
  if(original&&!photo.hasAttribute('src'))photo.src=photo.dataset.src
  app.classList.toggle('photo',original)
  closeDetail();closeList()
  plan.hidden=original;photo.hidden=!original
  $('#original').innerHTML=original?icon('map')+'Back to map':icon('image')+'Original photo'
  reset()
+ if(photoPlace){
+   scale=4.5
+   tx=midX-(photoPlace.photoX-640)*scale
+   ty=midY-(photoPlace.photoY-480)*scale
+   render()
+ }else if(target)selectPlace(target.id)
 }
 $('#original').onclick=togglePhoto
 $('#browse').onclick=showList
@@ -696,6 +817,7 @@ document.addEventListener('click',e=>{
    if(favorites)update()
  }
  if(b.dataset.select)selectPlace(b.dataset.select)
+ if(b.classList.contains('compare'))togglePhoto()
  if(detail.contains(b)&&b.classList.contains('close'))closeDetail()
 })
 $('#fit').onclick=()=>{closeDetail();reset()}
@@ -760,6 +882,16 @@ plan.width=3990;plan.height=2905
 const ctx=plan.getContext('2d')
 ctx.scale(1.75,1.75);ctx.translate(450,510);paintPlan(ctx)
 reset();update()
+// Links include the section because Splash and Punta Cana reuse numbers.
+function openLinkedPlace(){
+ const match=places.find(p=>location.hash==='#'+['splash','punta-cana','hideaway','rooms','landmark'][p.s]+'-'+(p.n==='bus'?p.id:p.n))
+ if(!match)return
+ if(original)togglePhoto()
+ cat='All'
+ selectPlace(match.id)
+}
+openLinkedPlace()
+window.addEventListener('hashchange',openLinkedPlace)
 new ResizeObserver(resize).observe(map)
 function statusText(title,text,failed=false){
  $('#state').textContent=title;$('#status').classList.toggle('fail',failed)

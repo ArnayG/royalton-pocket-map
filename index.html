@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Royalton Punta Cana · Resort map</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<style>:root{--ink:#122f43;--teal:#00786f;--line:#dfe7e6;--shadow:0 2px 5px #17352619,0 4px 18px #18372e17;--edge:24px;--top:70px;--bar:90px;color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit;outline-offset:3px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0;background:white;cursor:pointer;font-weight:600;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #db8628}
+button:active{scale:.97}
+button:disabled{opacity:.45;pointer-events:none}
+svg{display:block;flex:none}
+header{z-index:5;display:flex;align-items:center;gap:21px;background:white;min-height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--edge) 0;box-shadow:0 1px 6px #14394717}
+.brand{display:flex;align-items:center;gap:9px;font: bold 26px Georgia,serif;letter-spacing:-.9px;white-space:nowrap}
+.brand svg{color:var(--teal)}
+.subtitle{border-left:1px solid #d3dfdf;padding:3px 20px;color:#526775;font-weight:500}
+#status{margin-left:auto;color:var(--teal);font-size:13px;height:40px;gap:6px}
+#status.fail{color:#aa5214}
+#saved{height:40px;padding:0 16px;border-radius:30px;border:1px solid #d6e1e1;font-size:14px}
+#app{flex:1;position:relative;overflow:hidden;background:#d2e6bc;isolation:isolate}
+#map,#markers,#cover{position:absolute;inset:0;overflow:hidden}
+#map{cursor:grab;touch-action:none;outline-offset:-3px}
+#map:active{cursor:grabbing}
+canvas,#photo{position:absolute;transform-origin:0 0;pointer-events:none}
+.toolbar{position:absolute;inset:20px var(--edge) auto;display:flex;align-items:center;gap:16px;z-index:4;pointer-events:none}
+.searchbox,#filters,#filters button,#actions button,#tools>*,#detail,#directory{box-shadow:var(--shadow)}
+.searchbox{pointer-events:auto;background:white;border-radius:28px;display:flex;align-items:center;flex:none;width:clamp(275px,26vw,370px);height:50px;padding:0 12px 0 18px;gap:10px}
+.searchbox:focus-within{outline:2px solid var(--teal)}
+#search{border:0;padding:0;background:transparent;width:100%;min-width:0;font-size:16px;outline:none}
+#search::-webkit-search-cancel-button{display:none}
+#search::placeholder{color:#63737d;font-size:15px}
+#clear,.close,.bookmark{height:36px;width:36px;flex:none;border-radius:50%;background:transparent}
+#filters,#zones{display:flex;align-items:center;gap:8px;overflow:auto;scrollbar-width:none;pointer-events:auto;box-shadow:none;padding:6px;margin:-6px}
+#filters::-webkit-scrollbar,#zones::-webkit-scrollbar{display:none}
+#filters button,#zones button,#actions button{border-radius:28px;height:41px;padding:0 16px;font-size:14px;flex:none;white-space:nowrap}
+#filters svg,#zones svg{width:18px;height:18px}
+#filters button{box-shadow:0 1px 6px #15372726}
+#filters button[aria-pressed=true],#zones button[aria-pressed=true],#browse{background:var(--teal);color:white}
+#tools,#actions,#detail{position:absolute;bottom:calc(var(--edge) + env(safe-area-inset-bottom))}
+#actions{left:var(--edge);display:flex;gap:10px}
+#actions button{height:46px;padding:0 18px}
+#tools{right:var(--edge);display:grid;gap:10px}
+#tools>*{overflow:hidden;border-radius:14px;background:white}
+#tools button{height:46px;width:46px;display:flex}
+#plus{border-bottom:1px solid var(--line)}
+#markers{pointer-events:none}
+.point,.title,.caption{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.point{background:var(--tone);font:bold 13px Arial,sans-serif;border-radius:50%;color:white;width:29px;height:29px;border:2px solid white;box-shadow:0 1px 3px #16302855;pointer-events:auto}
+.point:after{content:"";position:absolute;inset:-6px}
+.point.room{background:#fff9e9;color:#67432d;border:1px solid #a67450;height:21px;width:32px;border-radius:6px;font-size:11px}
+.point.pin{background:none;border:0;box-shadow:none;color:#db493d;filter:drop-shadow(0 1px 2px #92321d44)}
+.pin svg{fill:currentColor;stroke:white;width:38px;height:38px}
+.pin circle{fill:white}
+.point.active{outline:4px solid #fff;box-shadow:0 0 0 10px #00786f55;z-index:1;scale:1.17;transform-origin:0 0}
+.title,.caption{color:#193e3b;font-weight:700;text-shadow:0 0 3px #fff,0 0 4px white,0 0 5px white,1px 1px 2px white,-1px -1px 2px white;line-height:1.12}
+.caption{font-size:13px;letter-spacing:-.12px}
+.title{font: bold clamp(20px,1.85vw,30px) Georgia,serif;letter-spacing:-.6px;color:#245641;text-shadow:0 1px 3px white,0 0 8px #ffffed,0 0 12px #ffffed}
+#cover{background:#14374529;z-index:2;width:100%;height:100%}
+#directory,#detail,dialog{background:white;border-radius:22px;z-index:3;left:var(--edge);width:min(390px,calc(100% - var(--edge)*2));overflow:hidden}
+#directory{position:absolute;top:84px;bottom:var(--edge);display:flex;flex-direction:column}
+.panelHead{display:flex;align-items:center;justify-content:space-between;padding:17px 16px 12px 21px}
+h2{font:bold 24px Georgia,serif;margin:0;letter-spacing:-.5px}
+.close{background:#edf3f2}
+#zones{padding:2px 18px 14px;margin:0;flex:none;border-bottom:1px solid var(--line);gap:6px}
+#zones button{padding:0 11px;font-size:13px;height:33px;background:#edf3f2}
+#list{overflow:auto;overscroll-behavior:contain;flex:1;padding-bottom:env(safe-area-inset-bottom)}
+.row{display:flex;align-items:center;padding:0 12px 0 18px;gap:5px;border-bottom:1px solid #e7eeed}
+.row>button:first-child{flex:1;text-align:left;justify-content:flex-start;padding:13px 0;gap:12px;line-height:1.33}
+.num{display:grid;place-items:center;min-width:33px;min-height:33px;background:var(--tone);color:white;border-radius:40px;font-weight:650;font-size:14px}
+small{display:block;font-size:13px;font-weight:400;color:#60717c;margin-top:3px}
+.bookmark{color:#49616b}
+[aria-pressed=true].bookmark,#saved[aria-pressed=true]{color:var(--teal)}
+[aria-pressed=true].bookmark svg,#saved[aria-pressed=true] svg{fill:currentColor}
+#detail{padding:18px;display:flex;align-items:center;gap:9px;z-index:1}
+#detail strong{flex:1}
+#detail .num{margin-right:4px}
+.empty{color:#60717c;line-height:1.5;padding:12px 24px}
+dialog{position:fixed;inset:0;margin:auto;border:0;padding:0 0 12px;color:var(--ink);width:min(400px,95vw);max-height:90dvh;overflow:auto;line-height:1.5}
+dialog::backdrop{background:#0a263770}
+dialog p{margin:0 22px 16px}
+dialog a{color:var(--teal);font-weight:600;display:inline-block;padding-block:5px}
+.photo #map{background:#10222c}
+.photo .toolbar,.photo #browse,.photo #markers,.selected #actions{display:none}
+.photo #original{background:white}
+@media(hover:hover){
+ button:hover{color:var(--teal);background:#eff9f6}
+ .point:hover{color:white;background:#102f46;z-index:2;scale:1.13;transform-origin:0 0}
+ .row:hover,.row:hover button{background:#f3faf7}
+}
+@media(max-width:1100px) and (min-width:741px){#filters button{padding:0 12px}#filters{gap:6px}}
+@media(max-width:740px),(max-height:520px){
+ :root{--edge:14px;--top:58px}
+ header{gap:11px}
+ .brand{font-size:20px;letter-spacing:-.65px;gap:4px}
+ .brand svg{width:33px;height:36px}
+ .subtitle,#saved span:last-child{display:none}
+ #status{font-size:11px;gap:4px}
+ #status svg{width:17px}
+ #saved{width:34px;height:38px;padding:0;border:0}
+ .toolbar{inset:12px 0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .searchbox{width:auto;margin:0 14px;height:45px}
+ #filters{padding:6px 14px 9px;margin:0;gap:7px}
+ #filters button{font-size:13px;height:36px;padding:0 13px;gap:6px}
+ #filters svg{width:16px}
+ #actions{gap:8px}
+ #actions button{height:44px;padding:0 15px;font-size:13px}
+ #tools button{height:42px;width:42px}
+ #directory{top:112px;bottom:0;left:0;width:100%;border-radius:23px 23px 0 0}
+ .panelHead{padding-top:9px;padding-bottom:8px}
+ .handle{margin:8px auto 0;height:4px;width:38px;background:#d4dddd;border-radius:10px;flex:none}
+ #detail{padding:12px;gap:4px}
+ .selected #tools{bottom:calc(140px + env(safe-area-inset-bottom))}
+ .point{width:26px;height:26px;font-size:12px}
+ .caption{font-size:12px}
+ .title{font-size:18px}
+}
+@media(max-width:365px){.brand{font-size:17px}header{gap:4px}#actions button{padding:0 11px}}
+@media(max-height:520px){
+ :root{--top:44px;--edge:10px}
+ .toolbar{display:flex;top:7px;gap:4px}
+ .searchbox{width:245px;height:38px;margin:0 4px 0 10px}
+ #directory{top:58px;max-width:400px}
+ #detail{max-width:390px}
+ .selected #tools{bottom:10px}
+ #tools button{height:36px;width:38px}
+ #actions button{height:38px}
+}
+@media(max-width:740px){
+ .brand{font-size:clamp(16px,4.9vw,20px)}
+ #status{white-space:nowrap;font-size:11px}
+ header{gap:6px}
+ .title.stacked{white-space:normal;text-align:center;line-height:1.02;font-size:clamp(14px,4.4vw,18px)}
+ .title.stacked span{white-space:nowrap;display:block}
+}
+@media(max-width:355px){
+ header{padding-inline:8px;gap:2px}
+ .brand svg{width:29px}
+ #status{font-size:10px}
+ #actions button{padding:0 10px;gap:5px}
+ #zones button{font-size:12px;padding:0 9px}
+}
+@media(max-height:365px){
+ #directory .panelHead{padding-block:4px}
+ #directory .handle{display:none}
+ #directory #zones{padding-bottom:5px}
+}
+#directory .panelHead,.handle{touch-action:none}
+#list strong,#detail strong{font-weight:600}
+@media(orientation:landscape){
+ header{padding-inline:max(var(--edge),env(safe-area-inset-left)) max(var(--edge),env(safe-area-inset-right))}
+ .toolbar{margin-left:env(safe-area-inset-left);margin-right:env(safe-area-inset-right)}
+ #actions,#detail,#directory{left:max(var(--edge),env(safe-area-inset-left))}
+ #tools{right:max(var(--edge),env(safe-area-inset-right))}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 48 48" width="45" height="45" aria-hidden="true" fill="currentColor"><path d="M20 37Q24 25 22 16Q28 24 25 37ZM23 15Q9 11 5 24Q12 19 23 15M22 15Q10 15 11 30Q13 26 17 24L16 22L19 23ZM24 15Q18 2 6 9Q14 9 15 12L16 10L17 13ZM23 14Q24 3 37 4Q30 7 29 11L28 10L28 12ZM24 14Q39 8 43 22L36 18L36 16L34 17ZM24 15Q39 15 35 30L31 24L32 22L29 23Z"/><circle cx="40" cy="29" r="4" fill="#f3b550"/><path d="M4 35Q9 39 15 36T26 36T38 36L43 35M9 41Q12 42 16 41T25 41T37 41" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" fill="none"/></svg>Royalton Punta Cana</div>
+<span class="subtitle">Resort map</span>
+<button id="status"><span data-icon="cloud"></span><span id="state">Saving…</span></button>
+<button id="saved" aria-label="Saved places"><span data-icon="save"></span><span>Saved</span></button></header>
+<main id="app">
+<div id="map" tabindex="0" role="region" aria-label="Resort map. Use arrow keys to pan and plus or minus to zoom.">
+<canvas id="plan"></canvas><img hidden id="photo" draggable="false" alt="Original sign and directory" src="./sign.jpg">
+<div id="markers"></div></div>
+<div class="toolbar">
+<div class="searchbox"><span data-icon="search"></span><input id="search" type="search" enterkeyhint="search" placeholder="Search places or numbers" aria-label="Search places or numbers" autocomplete="off"><button id="clear" aria-label="Clear search" hidden data-icon="close"></button></div>
+<div id="filters"></div>
+</div>
+<button id="cover" aria-label="Close panel" hidden></button>
+<section id="directory" hidden>
+<div class="handle"></div>
+<div class="panelHead"><h2>Directory</h2><button class="close" aria-label="Close directory" data-icon="close"></button></div>
+<div id="zones"></div>
+<div id="list"></div>
+</section>
+<div id="actions">
+<button id="browse"><span data-icon="list"></span>Directory</button>
+<button id="original"><span data-icon="image"></span><span>Original photo</span></button>
+</div>
+<div id="tools">
+<button id="fit" aria-label="Fit map" title="Fit map" data-icon="fit"></button>
+<div><button id="plus" aria-label="Zoom in" data-icon="plus"></button><button id="minus" aria-label="Zoom out" data-icon="minus"></button></div>
+</div>
+<aside id="detail" hidden aria-live="polite"></aside>
+</main>
+<dialog id="help"><div class="panelHead"><h2>Offline map</h2><button data-icon="close" class="close" aria-label="Close"></button></div>
+<div id="notes"></div>
+<p>This is an illustrated guide based on the photographed sign. Locations and paths are approximate. The red pin marks the sign itself.</p>
+<p>In portrait view, the beach is at the top. Turn your phone sideways to match the sign.</p>
+</dialog>
+<script>// Positions are schematic, taken from the photographed resort sign.
+// number, name, category, x, y, overview label, label direction
+const sections = ['Royalton Splash','Royalton Punta Cana','Hideaway','Guest rooms','Map landmarks']
+const groups = [
+[
+[1,'Lobby and Hospitality Room','Services',120,297,'Lobby','w'],
+[2,'Diamond Club Lounge','Services',120,233],
+[3,'Swim-up Bar','Bars',199,270],
+[4,'Bubbles Pool / Jacuzzi','Pools',219,229,'Bubbles Pool','n'],
+[5,'Kids Pool','Pools',250,257],
+[6,'Plaza Bellini','Activities',263,188],
+[7,'Mexicana Cantina','Dining',265,146],
+[8,'Bellini Bar','Bars',294,167],
+[9,'Bella Cucina Restaurant','Dining',308,207],
+[10,'Selections Buffet Restaurant','Dining',407,178,'Selections Buffet','n'],
+[11,'Royalton Splash and Pool Bar','Bars',445,274,'Splash Pool','s'],
+[12,'Kids Pool','Pools',481,285],
+[13,'Under the Sea Restaurant','Dining',444,527],
+[14,'Medical Center','Services',469,550],
+[15,'Gift Shop','Services',495,550],
+[16,'Kids Club','Activities',535,522,'Kids Club','s'],
+[17,'Social Plaza','Activities',520,462],
+[18,'Tennis Facilities','Activities',323,434,'Tennis Courts','s'],
+[19,'Beans Caffe','Dining',558,475],
+[20,'Bites Snack Bar','Dining',575,497],
+[21,'Hang Out Teens Club','Activities',588,469],
+[22,'Social Bar and Arcade','Bars',560,421],
+[23,'Wave Pool','Pools',600,431],
+[24,'Kids Pool','Pools',573,377],
+[25,'Water Park','Activities',642,349,'Water Park','n'],
+[26,'Parking','Services',119,396],
+[27,'Royalton Excursions Desk','Services',111,334],
+[36,'Royalton Splash Beach Area','Beach',1243,427,'Splash Beach','e']
+],[
+[1,'Lobby','Services',932,385,'Lobby','e'],
+[2,'Royalton Plaza','Activities',993,344,'Royalton Plaza','n'],
+[3,'Theater','Activities',848,263,'Theater','n'],
+[4,'The Royal Spa','Activities',934,502,'Royal Spa','s'],
+[5,'Wedding Gazebo','Services',1014,376],
+[6,'Wedding Office','Services',857,494],
+[7,'Beach Wedding Gazebo','Beach',1196,343],
+[8,'Info Point','Services',928,428],
+[9,'Vacation Club','Services',958,469],
+[10,'Gym','Activities',898,455],
+[11,'Shops','Services',963,405],
+[12,'Guest Services','Services',895,392],
+[13,'Scoops Gelato and Caffe Lounge','Dining',935,346],
+[14,'Convention Center','Services',899,333],
+[15,'Casino','Activities',871,346],
+[16,'XS Disco','Bars',874,301],
+[17,'Score Sports Bar','Bars',906,314],
+[18,'Martini Bar','Bars',913,289],
+[19,'Zen Teppanyaki & Sushi Bar','Dining',937,274],
+[20,'Gourmet Marché','Dining',957,241],
+[21,'Hunter Steak House','Dining',978,207],
+[22,'Jade Restaurant','Dining',1172,514,'Jade','w'],
+[23,'Beach Grill / Grazie Trattoria','Dining',1159,464],
+[24,'Sands Beach Bar','Bars',1205,461],
+[25,'Dips Pool Bar','Bars',1146,237],
+[26,'Towel Station / Entertainment Information','Services',1068,212],
+[27,'Relax Pool','Pools',1096,294,'Relax Pool','s'],
+[28,'Kids Pool','Pools',1140,330],
+[29,'Infinity Pool','Pools',1175,266,'Infinity Pool','e'],
+[30,'Royalton Beach Area','Beach',1180,173,'Royalton Beach','e'],
+[31,'Water Sports Center','Beach',1271,585,'Water Sports','w'],
+[32,'Garden Gazebo','Services',753,307,'Garden Gazebo','n'],
+[33,'Diamond Club Lounge','Services',1206,549],
+[34,'Diamond Club Pool','Pools',1106,79],
+[35,'Diamond Club Beach Bar','Bars',1137,28],
+[36,'Royalton Splash Beach Area','Beach',1243,427,'Splash Beach','e'],
+[37,'Direction to Royalton Splash, Kids Club and Water Park','Services',797,470],
+[38,'Culinary Experience','Dining',1217,526],
+[39,'Royalton Excursions Desk','Services',954,443]
+],[
+[40,'Hideaway Lounge','Services',1110,375],
+[41,'Hideaway Pool','Pools',1130,412,'Hideaway Pool','w'],
+[42,'Hideaway Pool Bar','Bars',1145,389],
+[43,'Dorado Restaurant','Dining',1234,546],
+[44,'Hideaway Beach Bar','Bars',1257,526],
+[45,'Hideaway Beach Area','Beach',1283,504,'Hideaway Beach','e']
+],[
+['B21','Building 21','Rooms',70,210],
+['B22','Building 22','Rooms',114,148],
+['B23','Building 23','Rooms',205,148],
+['B24','Building 24','Rooms',209,410],
+['B25','Building 25','Rooms',263,402],
+['B26','Building 26','Rooms',307,339],
+['B27','Building 27','Rooms',395,352],
+['B28','Building 28','Rooms',500,329],
+['B29','Building 29','Rooms',552,179]
+],[
+['pin','Map sign','Landmarks',353,294,'Map sign','s'],
+...[[94,277],[343,364],[522,415],[626,282],[842,455],[105,397]].slice(0,5).map(([x,y],i)=>['bus','Tram stop '+(i+1),'Landmarks',x,y])
+]]
+const places=groups.flatMap((group,s)=>group.map(([n,name,cat,x,y,label,dir],i)=>({n,name,cat,x,y,label,dir,s,id:s+'-'+i})))
+</script><script>// Illustrated plan in sign coordinates. The background is painted once,
+// with extra scenery beyond the map edges for panning and tall screens.
+function paintPlan(c) {
+  let seed=3812
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  const path=(d,fill,stroke,w=1)=>{
+    const p=new Path2D(d)
+    if(fill){c.fillStyle=fill;c.fill(p)}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p)}
+  }
+  const rect=(x,y,w,h,f,r=0)=>{
+    c.beginPath(); c.roundRect(x,y,w,h,r); c.fillStyle=f;c.fill()
+  }
+  const dot=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill()}
+  function at(x,y,a,draw) {
+    c.save();c.translate(x,y);c.rotate(a);draw();c.restore()
+  }
+  c.lineJoin='round';c.lineCap='round'
+  const sand='#f9e7bc', grass='#d6e9ba', cream='#fff9e9'
+  rect(-900,-1000,3200,2700,grass)
+  // Lawn and planting beds
+  for(let i=0;i<1350;i++){
+    let x=rand()*2500-550,y=rand()*2100-740
+    dot(x,y,rand()*81+6,['#acd89944','#eff3c749','#8bc59020'][i%3])
+  }
+  for(let i=0;i<7300;i++){
+    let x=rand()*1900-350,y=rand()*1400-390
+    dot(x,y,rand()*1.7,'#79ad6938')
+  }
+  function bush(x,y,s){
+    dot(x+1,y+3,s,'#57874733')
+    dot(x,y,s,['#91c789','#a4ce81','#88be82','#76b889'][Math.floor(rand()*4)])
+    dot(x-s*.25,y-s*.32,s*.62,'#eef99940')
+  }
+  function palm(x,y,s=1){
+    at(x,y,rand()*6,()=>{
+      c.scale(s,s)
+      for(let i=0;i<8;i++){
+        c.rotate(.785)
+        c.save();c.scale(.78+rand()*.37,.8+rand()*.45)
+        path('M0 0Q8 -9 19 1Q13 0 10 1L11 2L6 1L7 3Z',i%2?'#3d966d':'#53a469')
+        path('M0 0Q8 -9 19 1Q13 -2 10 -1L12 -3Q8 -2 0 0',i%2?'#7fbc63':'#94c96a')
+        c.restore()
+      }
+      dot(0,0,1.6,'#467d54')
+    })
+  }
+  for(let i=0;i<1050;i++){
+    let x=rand()*2000-590,y=rand()*1580-440
+    if(x>16&&x<1240&&y>13&&y<630)continue
+    for(let j=0;j<7;j++)bush(x+rand()*45,y+rand()*33,rand()*14+5)
+    if(i%2)palm(x+12,y+16,rand()*.86+.6)
+  }
+  const coast='M1170 -1100 C1100 -412 1085 -136 1160 60 S1192 268 1245 409 S1320 638 1297 746 S1220 1050 1360 1800'
+  const shore=coast+' L2400 1800V-1100Z'
+  function tide(offset,color,width=0){
+    at(offset,0,0,()=>path(width?coast:shore,width?null:color,color,width||1))
+  }
+  tide(-40,'#e8eabf');tide(-25,sand)
+  for(let i=0;i<3100;i++)dot(1110+rand()*340,rand()*1280-230,rand()*1.3,'#dfb77850')
+  const ocean=c.createLinearGradient(1250,0,1640,-90)
+  ocean.addColorStop(0,'#86e3db');ocean.addColorStop(.55,'#48ced3');ocean.addColorStop(1,'#25b5c6')
+  tide(65,'#fff3d2');tide(79,'#fffef2');tide(87,ocean)
+  tide(106,'#dbfff86b',18);tide(134,'#ffffff65',2)
+  c.setLineDash([32,8,4,9,12,3]);tide(97,'#ffffffe6',2.5);tide(167,'#ffffff55',1.6);c.setLineDash([])
+  c.save();c.translate(93,0);c.clip(new Path2D(shore))
+  for(let i=0;i<2300;i++){
+    at(1050+rand()*850,rand()*1800-600,rand()*.35,()=>{
+      c.scale(1,rand()*1.6+.4);path('M0 0Q3 6 0 12T0 24',null,'#ffffff63',rand()*1.7)
+    })
+  }
+  c.restore()
+  function walk(d,w=8){
+    path(d,null,'#c6d4ad',w+2);path(d,null,cream,w)
+  }
+  const road='M-220 87Q46 101 163 102 L839 76Q938 75 883 138 C858 177 794 185 805 260 Q830 356 782 405 C700 500 895 566 926 560 L1112 555 Q1204 575 1232 636 M-80 455 Q94 395 180 457 C250 497 361 601 518 591 S665 540 782 519 Q832 511 874 528 M84 101Q23 121 26 196L29 361Q31 427 77 429 M781 404Q760 382 725 382L692 382Q664 381 666 337 Q664 271 631 270L562 276 Q536 267 530 236Q511 208 471 238 Q444 260 418 231 L380 210 Q356 196 351 247 L342 361Q341 422 393 445 Q472 488 522 411 Q535 389 536 364'
+  path(road,null,'#becfab',21);path(road,null,'#fffbee',18);path(road,null,'#dedbca',13)
+  c.setLineDash([6,6]);path(road,null,'#fffcef',1.4);c.setLineDash([])
+  walk('M31 273L128 274Q159 274 163 329Q184 394 239 366L284 320L339 302 M96 428L95 197Q104 178 141 180H244L254 137L352 129L377 104 M154 273Q135 222 185 181 M303 190L322 266L351 275 M192 333Q266 300 295 341 M372 411L317 409L272 507 M315 478L406 514L468 465 M509 485L444 489L438 578 M358 221L428 219L451 212L481 232 M492 219L523 198L558 247L622 246L626 280 M395 303L395 257L373 241 M409 349L453 349L518 383 M514 460L527 423L579 450L625 375L662 362 M582 447L619 511L671 501L676 388 M528 575L551 515L564 486 M632 505L637 572')
+  walk('M810 258L875 304L933 289L988 240L1003 190L954 132L891 136 M775 410L749 311L805 273 M858 171L909 229L941 271 M819 352L855 337L906 367L966 357L993 333L1009 288L992 226 M950 145L987 113L1135 103 L1169 171L1091 184L1017 193 M973 290L1034 264L1039 208L1089 188 M1197 340L1038 348L1032 275 M1041 349L1041 431L972 434L948 373 M862 350L837 429L854 463L885 536 M927 345L926 405L922 556 M959 455L991 393L1050 391 M972 442L981 552 M1060 554L1056 436L1129 431L1174 413L1168 370L1199 337 M1145 554L1150 481L1200 464L1241 535L1267 586 M1169 173Q1210 213 1199 337L1253 478 M1133 110L1124 54L1090 6 M1158 463L1156 423 M561 247L571 273')
+  // Paths and planted borders
+  for(let i=0;i<148;i++){
+    let x=rand()*1120,y=rand()*610
+    if(y<107||y>566||(x>680&&x<740)||(x>295&&x<347)||x<60){
+      for(let j=0;j<6;j++)bush(x+rand()*19,y+rand()*16,3+rand()*6)
+    }
+  }
+  function roof(x,y,w,h,a=0,pale=false){
+    at(x,y,a,()=>{
+      const l=-w/2,t=-h/2,m=Math.min(w,h)*.37
+      rect(l+3,t+6,w,h,'#647a5952',3)
+      rect(l-1,t-1,w+2,h+4,'#b89771',2)
+      rect(l-1,t-1,w+2,h+2,'#fff9e6',2)
+      rect(l+1,t+1,w-2,h-2,pale?'#e5c896':'#e3936f',1)
+      const pts=w>h?[l+m,0,-l-m,0]:[0,t+m,0,-t-m]
+      let [u,v,k,b]=pts
+      path(`M${l+1} ${t+1}H${-l-1}L${k} ${b}L${u} ${v}Z`,pale?'#fae3b1':'#ffc29a')
+      path(`M${l+1} ${t+1}V${-t-1}L${u} ${v}Z`,pale?'#f2d9a8':'#f6ab83')
+      path(`M${-l-1} ${-t-1}H${l+1}L${u} ${v}L${k} ${b}Z`,pale?'#ceab7a':'#cc785b')
+      path(`M${u} ${v}L${k} ${b}`,null,'#ffdaa5',1.5)
+      for(let i=6;i<w-3;i+=8)rect(l+i,-t,5,2,'#fff5da')
+    })
+  }
+  function pool(d){
+    path(d,'#50c8de','#fff8dc',11)
+    path(d,null,'#33b5ce',2)
+    path(d,null,'#9be6ed',1)
+    c.save();c.clip(new Path2D(d))
+    for(let i=0;i<1600;i++){
+      let x=rand()*1200,y=rand()*500
+      path(`M${x} ${y}q3 -2 7 0t7 0`,null,'#ffffff55',1.2)
+    }
+    c.restore()
+  }
+  pool('M165 236 Q162 207 204 203 Q238 194 251 228 C294 231 298 298 258 295 Q234 287 241 268 Q225 253 212 278 C200 310 165 285 179 260Z')
+  pool('M419 286 Q413 243 455 260 C498 241 505 303 475 318 Q413 354 419 286Z')
+  pool('M543 332Q561 282 622 304Q674 316 642 359 C618 387 595 352 589 382 Q550 408 543 332Z')
+  pool('M599 395L638 425Q625 464 594 450Q574 434 599 395Z')
+  pool('M1080 265 Q1083 243 1110 256 L1129 290Q1132 311 1098 310Q1034 318 1059 281Z M1128 220 Q1152 185 1175 235L1189 291Q1184 321 1163 285Z M1127 328Q1143 300 1166 326Q1162 353 1127 328Z')
+  pool('M1063 78L1073 43L1109 53Q1149 100 1108 98L1085 96Z M1056 410L1060 392L1113 397Q1159 369 1149 410Q1131 431 1056 410Z')
+  for(let i=0;i<3;i++){
+    at(646-i*10,473,.03,()=>{
+      path('M-2 -29V-8 C-24 -4 17 11 -1 30',null,'white',8)
+      path('M-2 -29V-8 C-24 -4 17 11 -1 30',null,['#ff9355','#95bf4a','#4aa7d8'][i],5)
+    })
+  }
+  for(let i=0;i<3;i++)at(589,337,i*2,()=>{
+    path('M0 0C32 -22 31 21 9 18',null,'#fff9e6',8)
+    path('M0 0C32 -22 31 21 9 18',null,['#f47954','#ffce39','#92bc4c'][i],5)
+  })
+  function court(x,y,a){
+    at(x,y,a,()=>{
+      rect(-15,-27,30,54,'#59a883',2)
+      rect(-10,-21,20,42,'#72b8ac')
+      path('M-10 -21H10V21H-10Z M-7 -21V21M7 -21V21M-7 -13H7 M-7 13H7M0 -13V13M-14 0H14',null,'#fffee4',.85)
+    })
+  }
+  court(310,457,-.21);court(342,450,-.21);court(390,505,-1.27);court(53,331,.02)
+  ;[[70,205,28,63,0],[89,163,27,49,.79],[149,145,87,27],[217,145,44,27],[206,394,41,62,.32],[259,394,43,57,-.35],[299,328,39,65,.26],[393,339,33,75,-.08],[504,332,29,60,.31],[494,165,89,30],[554,182,34,65,-.68],[601,210,62,32],[614,219,34,49],[971,92,66,52,-.08],[1052,85,74,48,-.08],[1080,148,104,51,-.08],[1025,172,52,39,-.8],[1007,484,81,57,.08],[1089,490,78,62,-.08],[1071,372,79,33]].forEach(a=>roof(...a))
+  ;[[123,298,26,78],[121,221,31,40],[120,391,47,30],[264,163,21,64],[302,185,25,70,-.29],[347,177,31,64],[404,176,53,65],[444,414,38,43],[414,389,33,26,-.61],[444,527,26,44],[481,550,54,26],[530,523,21,50,.66],[561,421,32,34,.7],[566,479,38,30,-.23],[629,334,21,22],[850,260,49,64,-.79],[906,201,57,61,.68],[952,245,49,112,.76],[894,335,74,44,-.56],[928,392,48,75,-.35],[932,480,56,79],[853,490,33,32],[998,343,28,35],[1159,465,29,57,-.2],[1183,515,53,27],[1214,543,40,25],[1255,518,19,18],[1268,582,27,20],[1125,30,26,18],[1147,227,24,18],[199,265,19,17],[444,268,26,17],[1144,389,21,15],[1203,460,20,17],[960,427,20,33]].forEach(([x,y,w,h,a])=>roof(x,y,w,h,a,true))
+  function umbrella(x,y,r,col='#e3ac63'){
+    dot(x+2,y+3,r,'#906c4938')
+    at(x,y,.15,()=>{
+      for(let i=0;i<8;i++){
+        c.rotate(Math.PI/4)
+        path(`M0 0L0 ${r}L${r*.708} ${r*.708}Z`,i%2?col:'#fff6dc')
+      }
+    })
+  }
+  ;[[753,307],[1015,376],[1196,343]].forEach(([x,y])=>umbrella(x,y,17,'#c99358'))
+  for(let i=0;i<30;i++){
+    const y=i*27-70,x=1169+y*.26+Math.sin(i*.26)*5
+    if(i%7===0||i===15||i===20||i===22)continue
+    at(x,y,-.27,()=>{
+      for(let j=0;j<2;j++){
+        rect(2,j*8-6,13,5,'#e4c990',1);rect(1,j*8-7,13,5,'#fffcef',1)
+      }
+      umbrella(0,0,6,i%3?'#ec9767':'#61beba')
+    })
+  }
+  for(const [x,y,n,a] of [[161,199,7,-.48],[201,302,5,.24],[411,308,5,1.4],[539,300,5,-.45],[1064,244,6,-.14],[1072,322,5,.12],[1184,226,5,1.25]]){
+    at(x,y,a,()=>{for(let i=0;i<n;i++){rect(9*i,0,5,11,'#cbad7977',1);rect(9*i-1,-1,5,11,'#fffdf0',1);if(i%3===0)umbrella(9*i+3,-2,4.7)}})
+  }
+  const palms=[[39,138],[54,252],[71,364],[146,352],[157,369],[159,321],[178,404],[140,210],[222,187],[218,340],[246,319],[267,286],[288,299],[302,247],[319,276],[316,386],[351,308],[365,326],[382,247],[368,143],[446,143],[471,200],[513,228],[494,378],[462,359],[466,379],[393,463],[370,485],[404,543],[513,489],[540,361],[581,251],[648,229],[652,247],[694,455],[706,438],[728,266],[764,240],[782,328],[714,353],[729,329],[721,496],[682,518],[674,542],[817,399],[818,419],[848,368],[963,355],[973,320],[877,160],[921,105],[992,152],[1040,218],[1027,234],[1111,208],[1161,148],[1137,118],[1168,187],[1208,312],[1208,368],[1198,399],[1179,438],[1030,411],[1132,526],[1152,548],[883,500],[975,523],[851,550],[1239,608],[1223,585],[1224,413],[1255,458]]
+  for(let i=0;i<42;i++)palms.push([44+i*27,rand()*24+38],[rand()*1130,616+rand()*54])
+  for(const [x,y] of palms){
+    for(let i=0;i<6;i++)bush(x+rand()*22-11,y+rand()*22-11,4+rand()*6)
+    palm(x,y,rand()*.55+.78)
+  }
+}
+</script><script>const $=s=>document.querySelector(s)
+const icons={
+ cloud:'M7 18H6a5 5 0 010-10 7 7 0 0113 1 4.5 4.5 0 010 9h-1M9 15l3 3 5-6',
+ save:'M6 3h12v18l-6-4-6 4z',search:'M17 10a7 7 0 11-14 0 7 7 0 0114 0Zm-2 5 6 6',
+ close:'M6 6l12 12M6 18 18 6',list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+ image:'M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2ZM3 17l5-5 4 4 4-5 5 5M12 8a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0Z',
+ fit:'M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5',plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ Dining:'M3 3v5a4 4 0 008 0V3M7 3v18M20 21V3q-5 1-5 11h5',
+ Bars:'M3 4h18l-9 10ZM12 14v7M8 21h8M7 8h10',
+ Pools:'M2 14q3 3 6 0 3-3 6 0t7 0M2 19q3 3 6 0 3-3 6 0t7 0M6 15V6q0-4 4-3M14 13V6q0-4 4-3M6 8h8',
+ Beach:'M2 9q6-12 17-4 4 4 2 10ZM8 11q3-9 9-7 2 3-1 9M12 12l-3 9M3 21h16',
+ Activities:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+ Services:'M21 12a9 9 0 11-18 0 9 9 0 0118 0ZM12 16v-5M12 7.5v.2',
+ Rooms:'M3 5v15M3 16h18v4M3 10h6v6M9 9h9q3 0 3 3v4',
+ bus:'M5 18V6Q5 3 8 3H16Q19 3 19 6V18ZM5 12H19M8 15h.2M16 15h.2M7 18V21M17 18V21',
+ Landmarks:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0116 0ZM15 10a3 3 0 11-6 0 3 3 0 016 0Z',
+ All:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16'
+}
+function icon(i){
+ return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">${i==='pin'?'<path d="M20 10c0 5-8 13-8 13S4 15 4 10a8 8 0 1116 0Z"/><circle cx="12" cy="10" r="2"/>':'<path d="'+icons[i]+'"/>'}</svg>`
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))
+const app=$('#app'),map=$('#map'),plan=$('#plan'),photo=$('#photo'),markers=$('#markers'),search=$('#search'),panel=$('#directory'),detail=$('#detail')
+const tones=['#007a78','#173f69','#814c93','#995f3d','#526e65']
+const buttons=['All','Dining','Bars','Pools','Beach','Activities','Services','Rooms','Landmarks']
+let saved=new Set()
+try{saved=new Set(JSON.parse(localStorage.getItem('royalton-saved')||'[]'))}catch{}
+let cat='All',zone=-1,favorites=false,selected=null,original=false
+let w,h,vertical,base,scale=1,tx=0,ty=0,midX,midY
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
+const portrait=()=>h>w*1.13
+const basis=(x,y)=>original?[x-640,y-480]:vertical?[y-320,690-x]:[x-690,y-320]
+function project(x,y){const [a,b]=basis(x,y);return [tx+a*scale,ty+b*scale]}
+function measure(){
+ w=map.clientWidth;h=map.clientHeight;vertical=portrait()
+ const top=original?0:h<=476?53:w<=740?106:79
+ const bottom=original?0:h<=476?46:w<=740?64:77
+ midX=w/2;midY=(h+top-bottom)/2
+ base=original?Math.min(w/1280,h/960):Math.min((w-10)/(vertical?650:1350),Math.max(150,h-top-bottom)/(vertical?1350:640))
+}
+function reset(){
+ measure();scale=base;tx=midX;ty=midY;render()
+}
+function resize(){
+ const z=scale/base
+ const old=vertical
+ const dx=(midX-tx)/scale,dy=(midY-ty)/scale
+ measure()
+ if(!Number.isFinite(z))return reset()
+ if(vertical!==old){if(selected)selectPlace(selected.id);else reset();return}
+ scale=base*z;tx=midX-dx*scale;ty=midY-dy*scale;render()
+}
+const maxScale=()=>Math.max(original?5:4.6,base*4)
+function zoom(r,x=midX,y=midY){
+ const next=clamp(scale*r,base,maxScale())
+ tx=x-(x-tx)*next/scale;ty=y-(y-ty)*next/scale;scale=next;render()
+}
+function render(){
+ const [u,v]=original?[640,480]:vertical?[360,695]:[695,360]
+ const xLim=original?Math.max(0,u*scale-w/2):u*scale
+ const yLim=original?Math.max(0,v*scale-h/2):v*scale
+ tx=clamp(tx,midX-xLim,midX+xLim);ty=clamp(ty,midY-yLim,midY+yLim)
+ $('#minus').disabled=scale<=base+.001
+ $('#plus').disabled=scale>=maxScale()-.001
+ if(original){
+   photo.style.transform=`translate(${tx-640*scale}px,${ty-480*scale}px) scale(${scale})`
+   return
+ }
+ const [x,y]=project(-450,-510)
+ plan.style.transform=`translate(${x}px,${y}px) rotate(${vertical?-90:0}deg) scale(${scale/1.75})`
+ drawMarkers()
+}
+function format(p){return ['pin','bus'].includes(p.n)?icon(p.n):p.n}
+function placeInfo(p){return p.s>2?sections[p.s]:sections[p.s]+' · '+p.cat}
+function matches(p){
+ const q=search.value.trim().toLowerCase().replace(/^#/,'')
+ const norm=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const label=norm([p.name,p.cat,sections[p.s],p.n].join(' '))
+ return (!favorites||saved.has(p.id))&&(cat==='All'||cat===p.cat)&&(zone<0||zone===p.s)&&
+ (!q||(/^b?\d+$/i.test(q)?(q.startsWith('b')?String(p.n).toLowerCase()===q:String(p.n).toLowerCase().replace(/^b/,'')===q) : norm(q).split(/\s+/).every(t=>label.includes(t))))
+}
+const overview=places.slice().sort((a,b)=>priority(b)-priority(a))
+function priority(p){return p.n==='pin'?10:p.label?5:p.s===3?3:p.s===4?1:2}
+const textMeasure=document.createElement('canvas').getContext('2d')
+function drawMarkers(){
+ const taken=[],items=[],labels=[]
+ const small=w<=740||h<=476
+ const gap=small?29:33
+ const all=cat==='All'&&!favorites&&!search.value&&zone<0
+ function occupy(x,y,width,height){
+   const l=x-width/2,r=x+width/2,t=y-height/2,b=y+height/2
+   if(taken.some(a=>l<a.r&&r>a.l&&t<a.b&&b>a.t))return false
+   taken.push({l,r,t,b});return true
+ }
+ function putTitle(name,x,y){
+   let [a,b]=project(x,y)
+   const stacked=vertical&&small
+   if(stacked){if(a<-15)return; a=Math.max(a,Math.min(56,w*.15)); name=name.replace('Royalton ','<span>Royalton</span><span>')+'</span>'}
+   textMeasure.font='bold '+(small?18:clamp(w*.0185,20,30))+'px Georgia'
+   if(occupy(a,b,stacked?99:textMeasure.measureText(name).width+20,stacked?42:small?25:34))items.push(`<div class="title ${stacked?'stacked':''}" style="left:${a}px;top:${b}px">${name}</div>`)
+ }
+ if(!selected&&vertical&&scale/base<1.23){
+   putTitle('Royalton Splash',476,2);putTitle('Royalton Punta Cana',875,2)
+ }
+ const order=selected?[selected,...overview.filter(p=>p!==selected)]:overview
+ for(const p of order){
+   if(p!==selected&&(!matches(p)||(p.n===36&&p.s===1&&zone===-1&&!favorites)))continue
+   if(all&&p!==selected&&((p.s===3&&scale<.74)||(p.s===4&&p.n==='bus'&&scale<1.2)))continue
+   const [x,y]=project(p.x,p.y)
+   if(x<-40||y<-40||x>w+40||y>h+40)continue
+   if(!occupy(x,y,p===selected?48:p.s===3?38:gap,p===selected?48:p.s===3?25:gap))continue
+   items.push(`<button tabindex="-1" class="point ${p.s===3?'room':''} ${p.n==='pin'?'pin':''} ${p===selected?'active':''}" style="--tone:${tones[p.s]};left:${x}px;top:${y}px" data-id="${p.id}" aria-label="${sections[p.s]} · ${p.name}" title="${p.name}">${format(p)}</button>`)
+   if(p!==selected&&(p.label||!all||scale>1.6)&&p.s!==3)labels.push([p,x,y])
+ }
+ if(!selected&&!vertical&&scale/base<1.85){
+   putTitle('Royalton Splash',326,55);putTitle('Royalton Punta Cana',810,620);putTitle('Hideaway',1200,618)
+ }
+
+ textMeasure.font='bold '+(small?12:13)+'px Arial'
+ for(const [p,x,y] of labels){
+   const name=p.label||p.name
+   const width=textMeasure.measureText(name).width+9
+   for(const dir of new Set([p.dir||'s','s','n','e','w'])){
+     const a=x+(dir==='w'?-1:dir==='e'?1:0)*(width/2+16)
+     const b=y+(dir==='n'?-1:dir==='s'?1:0)*(small?23:26)
+     if(a+width/2>w-(small?57:70)&&b>h-(small?164:180))continue
+     if(a<width/2+3||a>w-width/2-3||b<6||b>h-8||!occupy(a,b,width,18))continue
+     items.push(`<div class="caption" style="left:${a}px;top:${b}px">${name}</div>`);break
+   }
+ }
+ markers.innerHTML=items.join('')
+}
+function bookmark(p){
+ return `<button class="bookmark" aria-label="Save ${p.name}" aria-pressed="${saved.has(p.id)}" data-save="${p.id}">${icon('save')}</button>`
+}
+function info(p){
+ return `<span class="num" style="--tone:${tones[p.s]}">${format(p)}</span><strong>${p.name}<small>${placeInfo(p)}</small></strong>`
+}
+function renderList(){
+ const found=places.filter(matches)
+ $('#list').innerHTML=found.map(p=>`<div class="row"><button data-select="${p.id}">${info(p)}</button>${bookmark(p)}</div>`).join('')||
+ `<p class="empty">${favorites&&!saved.size?'Tap the bookmark next to a place to save it on this device.':'No places found. Try another name or number, or change the filters.'}</p>`
+ $('#list').scrollTop=0
+ $('#directory h2').textContent=favorites?'Saved places':search.value?'Search results':cat==='All'?'Directory':cat
+ $('#zones').innerHTML=['All areas','Splash','Punta Cana','Hideaway'].map((name,i)=>`<button data-zone="${i-1}" aria-pressed="${zone===i-1}">${name}</button>`).join('')
+}
+function update(){
+ $('#clear').hidden=!search.value
+ $('#saved').setAttribute('aria-pressed',favorites)
+ $('#filters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat))
+ if(!panel.hidden)renderList()
+ if(!original)drawMarkers()
+}
+function showList(){
+ if(original)togglePhoto()
+ closeDetail()
+ panel.hidden=$('#cover').hidden=false
+ update()
+}
+function closeList(){
+ search.blur()
+ panel.hidden=$('#cover').hidden=true
+ favorites=false;zone=-1;search.value='';update()
+}
+function closeDetail(){
+ selected=null;detail.hidden=true;app.classList.remove('selected');if(!original)drawMarkers()
+}
+function selectPlace(id){
+ const p=places.find(t=>t.id===id)
+ closeList();selected=p;detail.hidden=false
+ app.classList.add('selected')
+ detail.innerHTML=info(p)+bookmark(p)+`<button class="close" aria-label="Close place">${icon('close')}</button>`
+ measure();scale=Math.max(scale,1.9,base*1.5)
+ const [a,b]=basis(p.x,p.y)
+ tx=midX-a*scale;ty=midY-b*scale
+ render()
+}
+function togglePhoto(){
+ original=!original
+ app.classList.toggle('photo',original)
+ closeDetail();closeList()
+ plan.hidden=original;photo.hidden=!original
+ $('#original').innerHTML=original?icon('map')+'Back to map':icon('image')+'Original photo'
+ reset()
+}
+$('#original').onclick=togglePhoto
+$('#browse').onclick=showList
+$('#saved').onclick=()=>{
+ if(favorites&&!panel.hidden)return closeList()
+ if(original)togglePhoto()
+ favorites=true;cat='All';zone=-1;search.value='';showList()
+}
+let panelStart
+for(const bar of panel.querySelectorAll('.panelHead,.handle')){
+ bar.onpointerdown=e=>{panelStart=e.clientY; if(!e.target.closest('button'))bar.setPointerCapture(e.pointerId)}
+ bar.onpointerup=e=>{if(e.clientY-panelStart>55)closeList()}
+}
+$('#cover').onclick=$('#directory .close').onclick=closeList
+$('#help .close').onclick=()=>$('#help').close()
+$('#status').onclick=()=>$('#help').showModal()
+$('#filters').innerHTML=buttons.map(n=>`<button data-cat="${n}">${icon(n)}${n}</button>`).join('')
+$('#filters').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ cat=b.dataset.cat;zone=-1
+ closeDetail();if(panel.hidden)reset()
+ update()
+ b.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+$('#zones').onclick=e=>{if(e.target.dataset.zone){zone=+e.target.dataset.zone;update()}}
+search.onfocus=showList
+search.oninput=()=>{if(panel.hidden)showList();else update()}
+search.onkeydown=e=>{
+ if(e.key==='Enter'){
+   const found=places.filter(matches)
+   if(found.length===1)selectPlace(found[0].id)
+   else search.blur()
+ }
+}
+$('#clear').onclick=()=>{search.value='';search.focus();update()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.save){
+   const id=b.dataset.save
+   if(saved.has(id))saved.delete(id);else saved.add(id)
+   try{localStorage.setItem('royalton-saved',JSON.stringify([...saved]))}catch{}
+   b.setAttribute('aria-pressed',saved.has(id))
+   if(favorites)update()
+ }
+ if(b.dataset.select)selectPlace(b.dataset.select)
+ if(detail.contains(b)&&b.classList.contains('close'))closeDetail()
+})
+$('#fit').onclick=()=>{closeDetail();reset()}
+$('#plus').onclick=()=>zoom(1.6)
+$('#minus').onclick=()=>zoom(1/1.6)
+document.addEventListener('keydown',e=>{
+ if($('#help').open)return
+ if(e.key==='Escape'){
+   if(!panel.hidden)closeList()
+   else if(original)togglePhoto()
+   else closeDetail()
+ }
+ if(!panel.hidden||e.target===search)return
+ if(e.key==='+'||e.key==='=')zoom(1.5)
+ if(e.key==='-')zoom(1/1.5)
+ if(e.key.startsWith('Arrow')){
+   tx+=(e.key==='ArrowLeft'?65:e.key==='ArrowRight'?-65:0)
+   ty+=(e.key==='ArrowUp'?65:e.key==='ArrowDown'?-65:0)
+   render()
+ }
+})
+const pointers=new Map()
+let down,drag=false,lastTap
+function gesture(){
+ const [a,b=a]=pointers.values()
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}
+}
+function point(e){return {x:e.clientX,y:e.clientY-map.getBoundingClientRect().top}}
+map.onpointerdown=e=>{
+ if(e.button!==0)return
+ map.setPointerCapture(e.pointerId)
+ pointers.set(e.pointerId,point(e))
+ drag=pointers.size>1
+ down={...point(e),id:e.target.closest('.point')?.dataset.id}
+}
+map.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ const a=gesture(),p=point(e)
+ if(!drag&&Math.hypot(p.x-down.x,p.y-down.y)<5)return
+ drag=true
+ pointers.set(e.pointerId,p)
+ const b=gesture()
+ tx+=b.x-a.x;ty+=b.y-a.y
+ if(a.d>0)zoom(b.d/a.d,b.x,b.y)
+ else render()
+}
+map.onpointercancel=map.onlostpointercapture=e=>{if(pointers.delete(e.pointerId))drag=true}
+map.onpointerup=e=>{
+ if(!pointers.delete(e.pointerId)||drag||pointers.size)return
+ if(down.id)return selectPlace(down.id)
+ if(selected)closeDetail()
+ const time=Date.now()
+ if(lastTap&&time-lastTap.time<330&&Math.hypot(lastTap.x-down.x,lastTap.y-down.y)<25){
+   zoom(2,down.x,down.y);lastTap=null
+ }else lastTap={...down,time}
+}
+map.addEventListener('wheel',e=>{
+ e.preventDefault()
+ zoom(Math.exp(-clamp(e.deltaY,-180,180)*.0035),point(e).x,point(e).y)
+},{passive:false})
+plan.width=3990;plan.height=2905
+const ctx=plan.getContext('2d')
+ctx.scale(1.75,1.75);ctx.translate(450,510);paintPlan(ctx)
+reset();update()
+new ResizeObserver(resize).observe(map)
+function statusText(title,text,failed=false){
+ $('#state').textContent=title;$('#status').classList.toggle('fail',failed)
+ $('#notes').innerHTML='<p>'+text+'</p>'
+ if(!photo.src.startsWith('data:')){
+   $('#notes').insertAdjacentHTML('beforeend','<p><a href="./phone-map.jpg" target="_blank" rel="noopener">Open the map and directory as a photo</a><br>Press and hold the image to save a copy to your phone.</p>')
+ }
+}
+async function offline(){
+ if(photo.src.startsWith('data:')){
+   statusText('Offline ready','This file includes the map, directory and sign photo. Keep it on your device to open without a connection.');return
+ }
+ try{
+   statusText('Saving…','Keep this page open while the map and photo are saved.')
+   await navigator.serviceWorker.register('./sw.js')
+   await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,20000))])
+   const check=(await Promise.all(['./','./sign.jpg'].map(path=>caches.match(new URL(path,location.href).href)))).every(Boolean)
+   if(!check)throw new Error('Map not cached')
+   statusText('Offline ready','The map and original photo are saved in this browser. Bookmark this page to reopen it offline. If you add it to your Home Screen, open the shortcut once online and wait for “Offline ready”. Clearing website data removes the saved map.')
+ }catch{
+   statusText('Online only','Open this page online in Safari or Chrome and reload to save it for offline use. Allow website storage and avoid private browsing.',true)
+ }
+}
+offline()
+</script>
+</body>
+</html>
